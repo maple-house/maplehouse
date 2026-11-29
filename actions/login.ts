@@ -1,25 +1,25 @@
 "use server";
 import { eq } from "drizzle-orm";
-import { db } from "../lib/drizzle/config";
-import { UserTable } from "../lib/drizzle/schema";
-import { validation_wrapper } from "../utils/wrappers/validation_wrapper";
+import { db } from "@/lib/drizzle/config";
+import { UserTable } from "@/lib/drizzle/schema";
+import { validation_wrapper } from "@/utils/wrappers/validation_wrapper";
 import {
   LoginEmailValidationSchema,
   LoginOTPValidationSchema,
   TypeLoginEmailValidationSchema,
   TypeLoginOTPValidationSchema,
 } from "../validation/login";
-import { AppError } from "../utils/error/AppError";
-import { deleteSessionCookie, getSessionCookie, setSessionCookie } from "../lib/auth/cookies";
+import { AppError } from "@/utils/error/AppError";
+import { deleteSessionCookie, getSessionCookie, setSessionCookie } from "@/lib/auth/cookies"
 import {
   createSession,
   invalidateSession,
   readSessionByToken,
   updateSession,
-} from "../lib/auth/session";
-import { createOTP, verifyOTP } from "../lib/auth/otp";
+} from "@/lib/auth/session";
+import { createOTP, verifyOTP } from "@/lib/auth/otp";
 import { revalidatePath } from "next/cache";
-import { otp_mail } from "../lib/mail/otp_mail";
+import { otp_mail } from "@/lib/mail/otp_mail"
 import { after } from 'next/server';
 
 export async function LoginEmailAction(
@@ -160,6 +160,7 @@ export async function LoginOTPAction(formState: TypeLoginOTPValidationSchema) {
 
     return {
       message: "Success",
+      role : user[0].role
     };
   } catch (error: any) {
     if (

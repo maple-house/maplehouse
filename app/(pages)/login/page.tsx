@@ -1,10 +1,10 @@
-import { getSessionCookie } from "@/app/lib/auth/cookies";
+import { getSessionCookie } from "@/lib/auth/cookies";
 import EmailLoginForm from "./EmailLoginForm";
 import OTPLoginForm from "./OTPLoginForm";
-import { readSessionByToken } from "@/app/lib/auth/session";
-import { getOTPState } from "@/app/lib/auth/otp";
-import { db } from "@/app/lib/drizzle/config";
-import { UserTable } from "@/app/lib/drizzle/schema";
+import { readSessionByToken } from "@/lib/auth/session";
+import { getOTPState } from "@/lib/auth/otp";
+import { db } from "@/lib/drizzle/config";
+import { UserTable } from "@/lib/drizzle/schema";
 import { eq } from "drizzle-orm";
 import Logo from "@/app/components/Logo";
 import { redirect } from "next/navigation";
@@ -26,7 +26,11 @@ async function LoginPage() {
     }
 
     if (session_info.auth_state === "complete") {
-      redirect("/dashboard");
+      if (session_info.user_type === "admin") {
+        redirect("/admin");
+      } else {
+        redirect("/client");
+      }
     }
 
     if (session_info.auth_state === "otp") {

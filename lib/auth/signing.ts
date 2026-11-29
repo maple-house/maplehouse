@@ -16,7 +16,7 @@
  * global logout.
  */
 
-import { AppError } from "@/app/utils/error/AppError";
+import { AppError } from "@/utils/error/AppError";
 
 const encoder = new TextEncoder();
 

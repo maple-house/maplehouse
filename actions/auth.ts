@@ -1,5 +1,5 @@
-import { getSessionCookie } from "../lib/auth/cookies";
-import { readSessionByToken } from "../lib/auth/session";
+import { getSessionCookie } from "@/lib/auth/cookies"
+import { readSessionByToken } from "@/lib/auth/session"
 
 type TypeGetUserRole = {
     auth : false,

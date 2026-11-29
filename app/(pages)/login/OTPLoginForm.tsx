@@ -21,11 +21,11 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
-import { LoginOTPAction, LoginResendOTPAction } from "@/app/actions/login";
+import { LoginOTPAction, LoginResendOTPAction } from "@/actions/login";
 import {
   LoginOTPValidationSchema,
   TypeLoginOTPValidationSchema,
-} from "@/app/validation/login";
+} from "@/validation/login";
 import { toast } from "sonner";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -62,14 +62,18 @@ const OTPLoginForm = ({
   const router = useRouter();
 
   async function submit(data: TypeLoginOTPValidationSchema) {
-    const { error } = await LoginOTPAction(data);
+    const { error, role } = await LoginOTPAction(data);
     setValue("otp", "");
 
     if (error) {
       toast.error(error, { position: "top-center" });
     } else {
       toast.success("Logged In", { position: "top-center" });
-      router.push("/dashboard");
+      if (role === "admin") {
+        router.push("/admin");
+      } else {
+        router.push("/client");
+      }
     }
   }
 

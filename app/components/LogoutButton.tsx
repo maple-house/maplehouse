@@ -1,6 +1,6 @@
 "use client";
 import { toast } from "sonner";
-import { LogoutAction } from "../actions/login";
+import { LogoutAction } from "@/actions/login";
 import { Button } from "@/components/ui/button";
 import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -30,7 +30,11 @@ const LogoutButton = () => {
   }
 
   return (
-    <Button className="mt-2" disabled={loading} onClick={() => logout()}>
+    <Button
+      className="mt-2 bg-accent text-white hover:bg-main hover:text-accent duration-300"
+      disabled={loading}
+      onClick={() => logout()}
+    >
       Logout {loading ? <Spinner /> : <LogOut />}
     </Button>
   );
