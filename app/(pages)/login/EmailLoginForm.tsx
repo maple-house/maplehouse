@@ -14,10 +14,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   LoginEmailValidationSchema,
   TypeLoginEmailValidationSchema,
-} from "../../validation/login";
+} from "../../../validation/login";
 import { Field, FieldLabel, FieldError } from "@/components/ui/field";
 import { ArrowRight } from "lucide-react";
-import { LoginEmailAction } from "../../actions/login";
+import { LoginEmailAction } from "@/actions/login";
 import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
 

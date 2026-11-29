@@ -1,7 +1,6 @@
 import { cookies } from "next/headers";
 import { signToken, verifySignedToken } from "./signing";
-
-const SESSION_COOKIE_NAME = "SSID";
+import {SESSION_COOKIE_NAME} from "@/constants/constants"
  
 export async function setSessionCookie(
   token: string,

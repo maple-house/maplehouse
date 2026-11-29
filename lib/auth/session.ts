@@ -1,8 +1,9 @@
-import { InsertSessionSchema, TypeInsertSessionSchema } from "@/app/validation/session";
+import { InsertSessionSchema, TypeInsertSessionSchema } from "@/validation/session";
 import redis from "../redis/config";
-import { AppError } from "@/app/utils/error/AppError";
+import { AppError } from "@/utils/error/AppError";
 import crypto from "crypto";
-import { JSONParser, JSONSerializer } from "@/app/utils/security/safe_parse_JSON";
+import { JSONParser, JSONSerializer } from "@/utils/security/safe_parse_JSON";
+import {SESSION_PREFIX, TOKEN_BYTES, USER_INDEX_PREFIX} from "@/constants/constants"
 
 /**
  *  Whenever the session token (SSID) is created it is hashed and then stored in the redis session store.
@@ -16,11 +17,6 @@ import { JSONParser, JSONSerializer } from "@/app/utils/security/safe_parse_JSON
  *  user_id lookup hash is stored as key - user_sessions:<user_id>, value - hash
  */
 
-
-//Constants
-const SESSION_PREFIX = "session:"; //Prefix by which session are stored in redis
-const TOKEN_BYTES = 32; //32 bytes or 256 bit size of the token
-const USER_INDEX_PREFIX = "user_sessions:"; //Prefix by which user hash are stored in redis
 
 function toHex(buffer: ArrayBuffer): string {
   return Array.from(new Uint8Array(buffer))

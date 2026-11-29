@@ -1,20 +1,8 @@
 import redis from "../redis/config";
-import { AppError } from "@/app/utils/error/AppError";
-import { safe_compare } from "@/app/utils/security/safe_compare";
+import { AppError } from "@/utils/error/AppError";
+import { safe_compare } from "@/utils/security/safe_compare";
 import crypto from "crypto";
-
-
-//Constants 
-const OTP_LENGTH = 6;
-const OTP_RETRIES = 3;
-const OTP_VERIFICATION_ATTEMPTS = 3;
-const OTP_EXPIRY_TIME_SECONDS = 10 * 60; //10 Minutes
-const OTP_META_EXPIRY_TIME_SECONDS = 24 * 60 * 60; //24 Hours
-const OTP_RESEND_COOLDOWN_DURATION_SECONDS = 60 //1 Minute
-
-//Prefixes
-const OTP_PREFIX = "otp:";
-const OTP_META_PREFIX = "otp_meta:"
+import { OTP_LENGTH, OTP_RETRIES, OTP_VERIFICATION_ATTEMPTS, OTP_EXPIRY_TIME_SECONDS, OTP_META_EXPIRY_TIME_SECONDS, OTP_RESEND_COOLDOWN_DURATION_SECONDS, OTP_PREFIX, OTP_META_PREFIX } from "@/constants/constants";
 
 //DB Structure
 type OTP = {

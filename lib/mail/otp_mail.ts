@@ -1,4 +1,4 @@
-import { AppError } from "@/app/utils/error/AppError";
+import { AppError } from "@/utils/error/AppError";
 import transporter from "./config";
 
 async function otp_mail(email : string, otp : string, name : string) {
