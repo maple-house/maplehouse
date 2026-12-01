@@ -21,6 +21,10 @@ import { createOTP, verifyOTP } from "@/lib/auth/otp";
 import { revalidatePath } from "next/cache";
 import { otp_mail } from "@/lib/mail/otp_mail"
 import { after } from 'next/server';
+import { verifyPassword } from "@/lib/auth/password";
+import { headers } from "next/headers";
+import { DEV_FAKE_IP } from "@/constants/constants";
+import { getClientDevice, getClientIp, getClientLocation } from "@/lib/auth/cleint";
 
 export async function LoginEmailAction(
   formState: TypeLoginEmailValidationSchema,
@@ -41,7 +45,7 @@ export async function LoginEmailAction(
     }
 
     // Validate form data and get cleaned email //
-    const { email } = validation_wrapper(LoginEmailValidationSchema, formState);
+    const { email, password } = validation_wrapper(LoginEmailValidationSchema, formState);
 
     // Login Logic //
 
@@ -65,6 +69,16 @@ export async function LoginEmailAction(
     if (user.length >= 2) {
       throw new AppError(`User email conflict : ${email}`, false);
     }
+
+    const current_user = user[0];
+
+    const ip_address = await getClientIp();
+
+    const {country, city, region} = await getClientLocation();
+
+    const {browser, deviceType, os} = await getClientDevice();
+
+    await verifyPassword(ip_address,`${current_user.first_name} ${current_user.last_name}`,current_user.email,`${country}, ${region}, ${city}`, `${deviceType} | ${os} | ${browser}`,current_user.hash,password);
 
     //Generate OTP
     const { otp } = await createOTP(user[0].email);
@@ -152,7 +166,13 @@ export async function LoginOTPAction(formState: TypeLoginOTPValidationSchema) {
       throw new AppError(`User id conflict : ${session_info.user_id}`, false);
     }
 
-    await verifyOTP(otp, user[0].email);
+    const ip_address = await getClientIp();
+
+    const {country, city, region} = await getClientLocation();
+
+    const {browser, deviceType, os} = await getClientDevice();
+
+    await verifyOTP(otp, user[0].email,`${user[0].first_name} ${user[0].last_name}`,`${country}, ${region}, ${city}`,`${deviceType} | ${os} | ${browser}`,ip_address);
 
     await updateSession(session_token, {
       auth_state: "complete",
