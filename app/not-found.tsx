@@ -6,7 +6,7 @@ const RestrictedPage = () => {
   const router = useRouter();
 
   return (
-    <div className="w-screen h-screen flex items-center justify-center flex-col bg-main">
+    <div className="w-dvw h-dvh flex items-center justify-center flex-col bg-main">
       <Logo classname="w-50 h-auto" />
       <p className="text-accent font-bold text-3xl font-aelo mt-5 tracking-widest">
         MAPLE HOUSE

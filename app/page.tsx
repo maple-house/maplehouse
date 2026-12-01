@@ -3,7 +3,7 @@ import Logo from "./components/Logo";
 
 export default function Home() {
   return (
-    <div className="w-screen h-screen bg-main flex items-center justify-center flex-col">
+    <div className="w-dvw h-dvh bg-main flex items-center justify-center flex-col">
       <Logo classname="w-50 h-auto" />
       <p className="text-accent font-bold text-3xl font-aelo mt-5 tracking-widest">
         MAPLE HOUSE
@@ -20,7 +20,6 @@ export default function Home() {
       >
         Proceed to Login
       </Link>
-      .
     </div>
   );
 }
