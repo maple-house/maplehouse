@@ -1,21 +1,12 @@
-import { GetUserRole } from "@/actions/auth";
+import { VerifyRole } from "@/actions/auth";
 import Logo from "@/app/components/Logo";
 import LogoutButton from "@/app/components/LogoutButton";
 import { db } from "@/lib/drizzle/config";
 import { UserTable } from "@/lib/drizzle/schema";
 import { eq } from "drizzle-orm";
-import { redirect } from "next/navigation";
 
 async function AdminPage() {
-  const { role, auth, user_id } = await GetUserRole();
-
-  if (!auth) {
-    redirect("/login");
-  }
-
-  if (role !== "admin") {
-    redirect("/restricted");
-  }
+  const { user_id } = await VerifyRole("admin");
 
   const data = await db
     .select()

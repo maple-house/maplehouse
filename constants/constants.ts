@@ -2,12 +2,12 @@
 export const SESSION_COOKIE_NAME = "SSID";
 
 //OTP 
-export const OTP_LENGTH = 6;
-export const OTP_RETRIES = 3;
-export const OTP_VERIFICATION_ATTEMPTS = 3;
+export const OTP_LENGTH = 6; //Length of the OTP
+export const OTP_RETRIES = 3; //How many OTPs a user can request
+export const OTP_VERIFICATION_ATTEMPTS = 3; //Attempts given for each OTP
 export const OTP_EXPIRY_TIME_SECONDS = 10 * 60; //10 Minutes
 export const OTP_META_EXPIRY_TIME_SECONDS = 24 * 60 * 60; //24 Hours
-export const OTP_RESEND_COOLDOWN_DURATION_SECONDS = 5 //1 Minute
+export const OTP_RESEND_COOLDOWN_DURATION_SECONDS = 60 //1 Minute
 export const OTP_VALIDATION_REGEX = /^\d+$/;
 
 // OTP Prefixes
@@ -38,5 +38,5 @@ export const PASSWORD_LOCK_SEC = 24 * 60 * 60;    // lockdown, counted from the 
 //Mail
 export const YEAR_EST = "2026";
 export const SUPPORT_MAIL = "info.maplehouse.in";
-export const APP_NAME = "Maple House"
-export const BUSINESS_ADDRESS = ""
+export const APP_NAME = "Maple House";
+export const BUSINESS_ADDRESS = "";

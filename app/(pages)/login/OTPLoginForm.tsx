@@ -32,6 +32,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { Spinner } from "@/components/ui/spinner";
 import { useState } from "react";
+import { OTP_LENGTH } from "@/constants/constants";
 
 type Props = {
   verification_attempts: number;
@@ -137,7 +138,7 @@ const OTPLoginForm = ({
                 <FieldLabel htmlFor="digits-only">6 Digit OTP</FieldLabel>
                 <InputOTP
                   id="digits-only"
-                  maxLength={6}
+                  maxLength={OTP_LENGTH}
                   pattern={REGEXP_ONLY_DIGITS}
                   value={field.value}
                   onChange={(e) => field.onChange(e)}

@@ -26,6 +26,7 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group";
 import { useState } from "react";
+import Link from "next/link";
 
 const EmailLoginForm = () => {
   const {
@@ -117,6 +118,12 @@ const EmailLoginForm = () => {
             )}
           />
         </CardContent>
+        <Link
+          href="/"
+          className="flex items-center justify-end px-6 text-sm font-medium text-gray-500 underline"
+        >
+          Forgot Password ?
+        </Link>
         <CardFooter className="flex-col gap-2">
           <Button type="submit" className="w-full" disabled={isSubmitting}>
             Login {isSubmitting ? <Spinner /> : <ArrowRight />}
