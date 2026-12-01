@@ -178,7 +178,7 @@ export async function LoginOTPAction(formState: TypeLoginOTPValidationSchema) {
 
     const {browser, deviceType, os} = await getClientDevice();
 
-    await verifyOTP(otp, user[0].email,`${user[0].first_name} ${user[0].last_name}`,`${country}, ${region}, ${city}`,`${deviceType} | ${os} | ${browser}`,ip_address);
+    await verifyOTP(user[0].id, user[0].role,otp, user[0].email,`${user[0].first_name} ${user[0].last_name}`,`${country}, ${region}, ${city}`,`${deviceType} | ${os} | ${browser}`,ip_address);
 
     await updateSession(session_token, {
       auth_state: "complete",

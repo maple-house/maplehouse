@@ -7,7 +7,7 @@ export const OTP_RETRIES = 3; //How many OTPs a user can request
 export const OTP_VERIFICATION_ATTEMPTS = 3; //Attempts given for each OTP
 export const OTP_EXPIRY_TIME_SECONDS = 10 * 60; //10 Minutes
 export const OTP_META_EXPIRY_TIME_SECONDS = 24 * 60 * 60; //24 Hours
-export const OTP_RESEND_COOLDOWN_DURATION_SECONDS = 60 //1 Minute
+export const OTP_RESEND_COOLDOWN_DURATION_SECONDS = 1 //1 Minute
 export const OTP_VALIDATION_REGEX = /^\d+$/;
 
 // OTP Prefixes

@@ -48,7 +48,7 @@ async function LoginPage() {
   }
 
   return (
-    <div className="w-screen h-screen flex">
+    <div className="w-dvw h-dvh flex">
       <div className="w-1/2 bg-main text-white flex items-center justify-center flex-col">
         <Logo classname="w-50 h-auto" />
         <p className="text-accent font-bold text-3xl font-aelo mt-5 tracking-widest">

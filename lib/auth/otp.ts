@@ -5,6 +5,7 @@ import crypto from "crypto";
 import { OTP_LENGTH, OTP_RETRIES, OTP_VERIFICATION_ATTEMPTS, OTP_EXPIRY_TIME_SECONDS, OTP_META_EXPIRY_TIME_SECONDS, OTP_RESEND_COOLDOWN_DURATION_SECONDS, OTP_PREFIX, OTP_META_PREFIX } from "@/constants/constants";
 import { lockdown_mail } from "../mail/lockdown_mail";
 import { after } from "next/server";
+import { invalidateAllSessionsForUser } from "./session";
 
 //DB Structure
 type OTP = {
@@ -96,7 +97,7 @@ export async function createOTP(email : string) {
 
 }
 
-export async function verifyOTP(otp : string, email : string, name : string, location : string, device : string, ip : string) {
+export async function verifyOTP(id : bigint, role : UserSession["user_type"], otp : string, email : string, name : string, location : string, device : string, ip : string) {
 
 
     //Get OTP Meta Data
@@ -159,18 +160,23 @@ export async function verifyOTP(otp : string, email : string, name : string, loc
         //Execute Pipeline
         await pipeline.exec()
 
+        //Warn user of login attempt
         after(async () => {
             try {
     
                 //Log a lockdown
                 console.warn(`Lockdown Detected : ${email} : ${name} : ${ip} : ${location} : ${device}`);
     
-                //Send Lockdown Mail
+                //Send Lockdown Mail to User Email
                 await lockdown_mail(email,name,new Date(),location,device,ip)
             } catch (error : any) {
                 console.error(`verifyOTP : ${error.message}`);
             }
         });
+
+        //End all current online sessions for the user
+        await invalidateAllSessionsForUser(id,role);
+
     }
 
     //Get OTP Secret from the env
@@ -249,4 +255,24 @@ export async function getOTPState(email : string) {
         max_verification_attempts : OTP_VERIFICATION_ATTEMPTS,
         max_otp_resends : OTP_RETRIES
     }
+}
+
+export async function getLockdownOTPState(email : string) {
+
+    //Get OTP Meta Data
+    const otp_meta_data = await redis.hgetall(OTP_META_PREFIX + email) as OTP_META;
+
+    //OTP Meta Data must exist throw error otherwise
+    if(Object.keys(otp_meta_data).length === 0) {
+       return null
+    }
+
+    //OTP Meta Data TTL
+    const ttl_otp_meta_data = await redis.pttl(OTP_META_PREFIX + email);
+
+    //If the account is in lockdown
+    const lockdown = otp_meta_data.lockdown === "locked" ?  ttl_otp_meta_data : null;
+
+    return lockdown
+
 }

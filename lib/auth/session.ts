@@ -118,7 +118,7 @@ export async function invalidateSession(token: string): Promise<void> {
 
 
 export async function invalidateAllSessionsForUser(
-  userId: string,
+  userId: bigint,
   userType : "admin" | "client"
 ): Promise<void> {
   const indexKey = USER_INDEX_PREFIX + userId + userType;
