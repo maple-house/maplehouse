@@ -1,7 +1,8 @@
 import { bigserial, boolean, pgEnum, pgTable, timestamp, varchar } from "drizzle-orm/pg-core";
+import { APP_ROLES } from "@/constants/constants";
 
-//
-export const roleEnum = pgEnum('role', ["admin","client"]);
+//Enum for Roles
+export const roleEnum = pgEnum('role', APP_ROLES);
 
 //User Table
 export const UserTable = pgTable("user", {
@@ -15,5 +16,6 @@ export const UserTable = pgTable("user", {
     created_at : timestamp({withTimezone : true}).notNull().defaultNow(),
     updated_at : timestamp({withTimezone : true}).notNull().defaultNow().$onUpdate(() => new Date()),
     archived : boolean().notNull().default(false),
-    role : roleEnum().notNull()
+    role : roleEnum().notNull(),
+    hash : varchar("hash", {length : 255}).notNull()
 });

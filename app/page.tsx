@@ -16,8 +16,8 @@ export default function Home() {
         <Link href="/login" className="underline">
           Login
         </Link>
-        .
       </p>
+      .
     </div>
   );
 }

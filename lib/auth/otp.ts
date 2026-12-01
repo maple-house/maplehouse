@@ -1,8 +1,10 @@
-import redis from "../redis/config";
+import { redis } from "../redis/config";
 import { AppError } from "@/utils/error/AppError";
 import { safe_compare } from "@/utils/security/safe_compare";
 import crypto from "crypto";
 import { OTP_LENGTH, OTP_RETRIES, OTP_VERIFICATION_ATTEMPTS, OTP_EXPIRY_TIME_SECONDS, OTP_META_EXPIRY_TIME_SECONDS, OTP_RESEND_COOLDOWN_DURATION_SECONDS, OTP_PREFIX, OTP_META_PREFIX } from "@/constants/constants";
+import { lockdown_mail } from "../mail/lockdown_mail";
+import { after } from "next/server";
 
 //DB Structure
 type OTP = {
@@ -72,7 +74,7 @@ export async function createOTP(email : string) {
     pipeline.expire(OTP_PREFIX + email,OTP_EXPIRY_TIME_SECONDS);
 
     //Increment the resend count in OTP Meta Data
-    pipeline.hincrby(OTP_META_PREFIX + email, "resend_count", 1); //If the key doesn't exist it creates key and sets the resend count to 0
+    pipeline.hincrby(OTP_META_PREFIX + email, "resend_count", 1); //If the key doesn't exist it creates key and sets the resend count to 1
     
     //Set new created at time for the OTP in Meta Data
     pipeline.hset(OTP_META_PREFIX + email,"created_at",current_time); //Adds the property created_at if it doesn't exist with corresponding value
@@ -94,7 +96,7 @@ export async function createOTP(email : string) {
 
 }
 
-export async function verifyOTP(otp : string, email : string) {
+export async function verifyOTP(otp : string, email : string, name : string, location : string, device : string, ip : string) {
 
 
     //Get OTP Meta Data
@@ -157,6 +159,18 @@ export async function verifyOTP(otp : string, email : string) {
         //Execute Pipeline
         await pipeline.exec()
 
+        after(async () => {
+            try {
+    
+                //Log a lockdown
+                console.warn(`Lockdown Detected : ${email} : ${name} : ${ip} : ${location} : ${device}`);
+    
+                //Send Lockdown Mail
+                await lockdown_mail(email,name,new Date(),location,device,ip)
+            } catch (error : any) {
+                console.error(`verifyOTP : ${error.message}`);
+            }
+        });
     }
 
     //Get OTP Secret from the env

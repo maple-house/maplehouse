@@ -1,5 +1,5 @@
 import { InsertSessionSchema, TypeInsertSessionSchema } from "@/validation/session";
-import redis from "../redis/config";
+import { redis } from "../redis/config";
 import { AppError } from "@/utils/error/AppError";
 import crypto from "crypto";
 import { JSONParser, JSONSerializer } from "@/utils/security/safe_parse_JSON";
@@ -23,15 +23,6 @@ function toHex(buffer: ArrayBuffer): string {
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
 }
-
-
-type SessionRecord =  {
-        user_id: bigint;
-        user_type : "admin" | "client"
-        created_at: number;
-        expires_at: number;
-        auth_state: "otp" | "complete";
-    };
 
 /** Generates the token that goes in the cookie. Never stored anywhere. */
 export function generateSessionToken(): string {
@@ -65,7 +56,7 @@ export async function createSession(session : TypeInsertSessionSchema) {
     const now = Date.now(); //Get current time
 
     //Generate session data
-    const data : SessionRecord = {
+    const data : UserSession = {
         user_id,
         user_type,
         created_at : now,
@@ -105,7 +96,7 @@ export async function readSessionByToken(token : string) {
 
     const session_data = JSONParser(raw_session_data); //Parse Session Data
 
-    return session_data as SessionRecord;
+    return session_data as UserSession;
 
 }
 
@@ -120,7 +111,7 @@ export async function invalidateSession(token: string): Promise<void> {
 
 
   if (raw !== null) {
-    const { user_id, user_type } = JSONParser(raw) as SessionRecord;  //Get the user_id from Session Data
+    const { user_id, user_type } = JSONParser(raw) as UserSession;  //Get the user_id from Session Data
     await redis.srem(USER_INDEX_PREFIX + user_id + user_type, hash); //Delete the set key from redis
   }
 }
@@ -144,7 +135,7 @@ export async function invalidateAllSessionsForUser(
 
 export async function updateSession(
   token: string,
-  patch: Partial<SessionRecord>
+  patch: Partial<UserSession>
 ): Promise<void> {
   const hash = await hashToken(token);
   const key = SESSION_PREFIX + hash;
@@ -154,12 +145,12 @@ export async function updateSession(
     throw new AppError("Invalid User", true);
   }
 
-  const session_data = JSONParser(raw) as SessionRecord | null;
+  const session_data = JSONParser(raw) as UserSession | null;
   if (session_data === null) {
     throw new AppError("Corrupted Session", true);
   }
 
-  const updated: SessionRecord = { ...session_data, ...patch };
+  const updated: UserSession = { ...session_data, ...patch };
 
   const serialized_data = JSONSerializer(updated);
 

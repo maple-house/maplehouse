@@ -16,10 +16,16 @@ import {
   TypeLoginEmailValidationSchema,
 } from "../../../validation/login";
 import { Field, FieldLabel, FieldError } from "@/components/ui/field";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, EyeIcon, EyeOffIcon } from "lucide-react";
 import { LoginEmailAction } from "@/actions/login";
 import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
+import { useState } from "react";
 
 const EmailLoginForm = () => {
   const {
@@ -28,7 +34,13 @@ const EmailLoginForm = () => {
     formState: { isSubmitting },
   } = useForm({
     resolver: zodResolver(LoginEmailValidationSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
   });
+
+  const [visiblePassword, setVisiblePassword] = useState(false);
 
   async function submit(data: TypeLoginEmailValidationSchema) {
     const { error } = await LoginEmailAction(data);
@@ -70,6 +82,34 @@ const EmailLoginForm = () => {
                   placeholder="youremail@example.com"
                   required
                 />
+                <FieldError>
+                  {fieldState.error ? fieldState.error.message : ""}
+                </FieldError>
+              </Field>
+            )}
+          />
+          <Controller
+            control={control}
+            name="password"
+            render={({ field, fieldState }) => (
+              <Field>
+                <FieldLabel htmlFor="password-login">Password</FieldLabel>
+                <InputGroup>
+                  <InputGroupInput
+                    id="password-login"
+                    type={visiblePassword ? "text" : "password"}
+                    placeholder="Enter password"
+                    value={field.value}
+                    onChange={(e) => field.onChange(e.target.value)}
+                  />
+                  <InputGroupAddon
+                    align="inline-end"
+                    className="cursor-pointer"
+                    onClick={() => setVisiblePassword(!visiblePassword)}
+                  >
+                    {visiblePassword ? <EyeOffIcon /> : <EyeIcon />}
+                  </InputGroupAddon>
+                </InputGroup>
                 <FieldError>
                   {fieldState.error ? fieldState.error.message : ""}
                 </FieldError>

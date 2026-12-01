@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light only" />
+    <meta name="supported-color-schemes" content="light only" />
+    <title>Your verification code</title>
+    <!--[if !mso]><!-->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Aleo:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!--<![endif]-->
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100% !important;
+        background: #e5d7c5;
+      }
+      table {
+        border-collapse: collapse;
+      }
+      img {
+        border: 0;
+        outline: none;
+        text-decoration: none;
+        display: block;
+      }
+      @media only screen and (max-width: 620px) {
+        .container {
+          width: 100% !important;
+        }
+        .px {
+          padding-left: 24px !important;
+          padding-right: 24px !important;
+        }
+        .otp {
+          font-size: 32px !important;
+          letter-spacing: 8px !important;
+        }
+      }
+    </style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #e5d7c5">
+    <!-- Preheader (hidden preview text) -->
+    <div
+      style="
+        display: none;
+        max-height: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: #e5d7c5;
+        font-size: 1px;
+        line-height: 1px;
+      "
+    >
+      Your verification code is {{otp}}. It expires in {{expiry_minutes}}
+      minutes.
+    </div>
+
+    <table
+      role="presentation"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      border="0"
+      style="background: #e5d7c5"
+    >
+      <tr>
+        <td align="center" style="padding: 40px 16px">
+          <table
+            role="presentation"
+            class="container"
+            width="560"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width: 560px; max-width: 560px"
+          >
+            <!-- Logo -->
+            <tr>
+              <td align="center" style="padding-bottom: 24px">
+                <!-- Replace with a hosted PNG export of your SVG (email clients don't support inline SVG) -->
+                <img
+                  src="https://yourdomain.com/logo.png"
+                  width="72"
+                  alt="{{app_name}}"
+                  style="width: 72px; height: auto; margin: 0 auto"
+                />
+              </td>
+            </tr>
+
+            <!-- Card -->
+            <tr>
+              <td
+                style="
+                  background: #fbf7f1;
+                  border: 2px solid #77442f;
+                  border-radius: 16px;
+                "
+              >
+                <table
+                  role="presentation"
+                  width="100%"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                >
+                  <tr>
+                    <td
+                      class="px"
+                      align="center"
+                      style="
+                        padding: 40px 40px 8px;
+                        font-family:
+                          &quot;Aleo&quot;, Georgia,
+                          &quot;Times New Roman&quot;, serif;
+                        color: #77442f;
+                      "
+                    >
+                      <h1
+                        style="
+                          margin: 0;
+                          font-size: 26px;
+                          line-height: 34px;
+                          font-weight: 700;
+                          color: #77442f;
+                        "
+                      >
+                        Verify your email
+                      </h1>
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td
+                      class="px"
+                      align="center"
+                      style="
+                        padding: 8px 40px 24px;
+                        font-family:
+                          &quot;Aleo&quot;, Georgia,
+                          &quot;Times New Roman&quot;, serif;
+                        font-size: 16px;
+                        line-height: 26px;
+                        color: #77442f;
+                      "
+                    >
+                      Hi {{name}}, use the one-time code below to complete your
+                      sign-in.
+                    </td>
+                  </tr>
+
+                  <!-- OTP -->
+                  <tr>
+                    <td class="px" align="center" style="padding: 0 40px 24px">
+                      <table
+                        role="presentation"
+                        cellpadding="0"
+                        cellspacing="0"
+                        border="0"
+                        align="center"
+                      >
+                        <tr>
+                          <td
+                            align="center"
+                            bgcolor="#77442F"
+                            style="
+                              background: #77442f;
+                              border-radius: 12px;
+                              padding: 18px 32px;
+                            "
+                          >
+                            <span
+                              class="otp"
+                              style="
+                                font-family:
+                                  &quot;Aleo&quot;, Georgia,
+                                  &quot;Times New Roman&quot;, serif;
+                                font-size: 38px;
+                                line-height: 44px;
+                                font-weight: 700;
+                                letter-spacing: 12px;
+                                color: #e5d7c5;
+                              "
+                              >{{otp}}</span
+                            >
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td
+                      class="px"
+                      align="center"
+                      style="
+                        padding: 0 40px 8px;
+                        font-family:
+                          &quot;Aleo&quot;, Georgia,
+                          &quot;Times New Roman&quot;, serif;
+                        font-size: 14px;
+                        line-height: 22px;
+                        color: #77442f;
+                      "
+                    >
+                      This code expires in
+                      <strong>{{expiry_minutes}} minutes</strong>.
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td class="px" style="padding: 24px 40px 0">
+                      <div
+                        style="
+                          height: 1px;
+                          line-height: 1px;
+                          background: #e5d7c5;
+                        "
+                      >
+                        &nbsp;
+                      </div>
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td
+                      class="px"
+                      align="center"
+                      style="
+                        padding: 20px 40px 40px;
+                        font-family:
+                          &quot;Aleo&quot;, Georgia,
+                          &quot;Times New Roman&quot;, serif;
+                        font-size: 13px;
+                        line-height: 21px;
+                        color: #77442f;
+                      "
+                    >
+                      Never share this code with anyone. Our team will never ask
+                      for it.<br />
+                      If you didn’t request this, you can safely ignore this
+                      email.
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Footer -->
+            <tr>
+              <td
+                align="center"
+                style="
+                  padding: 24px 16px 0;
+                  font-family:
+                    &quot;Aleo&quot;, Georgia, &quot;Times New Roman&quot;,
+                    serif;
+                  font-size: 12px;
+                  line-height: 20px;
+                  color: #77442f;
+                "
+              >
+                © {{year}} {{app_name}}. All rights reserved.<br />
+                {{company_address}}
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
