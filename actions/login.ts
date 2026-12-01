@@ -22,13 +22,9 @@ import { revalidatePath } from "next/cache";
 import { otp_mail } from "@/lib/mail/otp_mail"
 import { after } from 'next/server';
 import { verifyPassword } from "@/lib/auth/password";
-import { headers } from "next/headers";
-import { DEV_FAKE_IP } from "@/constants/constants";
 import { getClientDevice, getClientIp, getClientLocation } from "@/lib/auth/cleint";
 
-export async function LoginEmailAction(
-  formState: TypeLoginEmailValidationSchema,
-) {
+export async function LoginEmailAction(formState: TypeLoginEmailValidationSchema) {
   try {
     //Validate Session //
 
@@ -70,28 +66,38 @@ export async function LoginEmailAction(
       throw new AppError(`User email conflict : ${email}`, false);
     }
 
+    //Current user
     const current_user = user[0];
 
+    //Ip Address of User
     const ip_address = await getClientIp();
 
+    //Location of the User
     const {country, city, region} = await getClientLocation();
 
+    //Device information of the user
     const {browser, deviceType, os} = await getClientDevice();
 
+    //Verify the password
     await verifyPassword(ip_address,`${current_user.first_name} ${current_user.last_name}`,current_user.email,`${country}, ${region}, ${city}`, `${deviceType} | ${os} | ${browser}`,current_user.hash,password);
 
     //Generate OTP
     const { otp } = await createOTP(user[0].email);
 
+    //Send OTP
     if(process.env.NODE_ENV === "production") {
+      //The environment is production
       after(async () => {
         try {
+          //Send OTP Mail
           await otp_mail(user[0].email,otp,`${user[0].first_name} ${user[0].last_name}`);
         } catch (error : any) {
+          //If error is sent Log it without interrupting the function 
           console.error(`LoginResendOTPAction : ${error.message}`);
         }
       });
     }else {
+      //Development env log the otp
       console.log(otp);
     } 
 
@@ -274,8 +280,6 @@ export async  function LoginResendOTPAction() {
     revalidatePath("/login")
   }
 }
-
-
 
 export async function LogoutAction() {
   try {

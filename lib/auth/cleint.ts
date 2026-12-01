@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { UAParser } from "ua-parser-js";
 import { isIP } from "net";
 import { DEV_FAKE_IP } from "@/constants/constants";
+import { AppError } from "@/utils/error/AppError";
 
 export async function getClientLocation() {
 
@@ -64,5 +65,5 @@ export async function getClientIp(): Promise<string> {
     if (candidate && isIP(candidate)) return candidate;
 
     // Production with no usable IP: refuse rather than share one bucket
-    throw new Error("Invalid Request");
+    throw new AppError("Invalid Request",true);
 }

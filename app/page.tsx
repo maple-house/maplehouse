@@ -12,11 +12,14 @@ export default function Home() {
         Interior and Decor Studio
       </p>
       <p className="tracking-widest text-accent font-aelo mt-5">
-        Site under development. Proceed to{" "}
-        <Link href="/login" className="underline">
-          Login
-        </Link>
+        Site is under development.
       </p>
+      <Link
+        href="/login"
+        className="tracking-widest text-accent font-aelo mt-1 text-sm font-medium underline"
+      >
+        Proceed to Login
+      </Link>
       .
     </div>
   );

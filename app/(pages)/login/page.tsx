@@ -58,7 +58,7 @@ async function LoginPage() {
           Interior and Decor Studio
         </p>
       </div>
-      <div className="w-1/2 bg-white flex items-center justify-center font-sans">
+      <div className="w-1/2 bg-white flex items-center justify-center font-sans flex-col">
         {getPageState()}
       </div>
     </div>

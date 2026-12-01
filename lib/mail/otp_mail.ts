@@ -1,5 +1,6 @@
 import { AppError } from "@/utils/error/AppError";
 import transporter from "./config";
+import { APP_NAME, YEAR_EST } from "@/constants/constants";
 
 async function otp_mail(email : string, otp : string, name : string) {
     try {
@@ -7,7 +8,7 @@ async function otp_mail(email : string, otp : string, name : string) {
             from: 'info@maplehouse.in', // sender address
             to: email, // list of recipients
             subject: "OTP for login", // subject line
-            html: template("2026",otp, name), // HTML body
+            html: template(otp, name), // HTML body
         });
     } catch (error : any) {
         throw new AppError(error.message, false);
@@ -17,7 +18,7 @@ async function otp_mail(email : string, otp : string, name : string) {
 export {otp_mail}
 
 
-function template(year : string, otp : string, name : string) { 
+function template( otp : string, name : string) { 
 
     return `<!doctype html>
 <html lang="en">
@@ -25,7 +26,7 @@ function template(year : string, otp : string, name : string) {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="x-apple-disable-message-reformatting" />
-    <title>Your Maple House verification code</title>
+    <title>Your ${APP_NAME} verification code</title>
     <!--[if !mso]><!-->
     <link
       href="https://fonts.googleapis.com/css2?family=Aleo:wght@400;600;700&display=swap"
@@ -71,7 +72,7 @@ function template(year : string, otp : string, name : string) {
         color: #e5d7c5;
       "
     >
-      Your Maple House code is {{otp_code}}. It expires in {{expiry_minutes}}
+      Your ${APP_NAME} code is {{otp_code}}. It expires in {{expiry_minutes}}
       minutes.
     </div>
 
@@ -131,7 +132,7 @@ function template(year : string, otp : string, name : string) {
                     margin-top: 12px;
                   "
                 >
-                  Maple House
+                  ${APP_NAME}
                 </div>
                 <div
                   style="
@@ -274,7 +275,7 @@ function template(year : string, otp : string, name : string) {
                     letter-spacing: 1px;
                   "
                 >
-                  Maple House &middot; Est. 2026
+                  ${APP_NAME} &middot; Est. 2026
                 </div>
                 <div
                   style="
@@ -289,7 +290,7 @@ function template(year : string, otp : string, name : string) {
                   "
                 >
                   This is an automated message, please do not reply.<br />
-                  &copy; ${year} Maple House. All rights reserved.
+                  &copy; ${YEAR_EST} ${APP_NAME}. All rights reserved.
                 </div>
               </td>
             </tr>
