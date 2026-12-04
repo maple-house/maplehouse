@@ -24,6 +24,8 @@ declare global {
             BREVO_SMTP_USER : string | undefined;
             BREVO_SMTP_KEY : string | undefined;
             PASSWORD_PEPPER : string;
+            CAPTCHA_SECRET : string;
+            CAPTCHA_CLIENT_KEY : string;
         }
     }
     

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Logo from "./components/Logo";
+import { hashPassword } from "@/lib/auth/password";
 
 export default function Home() {
   return (

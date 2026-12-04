@@ -27,6 +27,11 @@ import {
 } from "@/components/ui/input-group";
 import { useState } from "react";
 import Link from "next/link";
+import { Turnstile } from "@marsidev/react-turnstile";
+import {
+  CAPTCHA_CLIENT_DUMMY_KEY,
+  CAPTCHA_CLIENT_KEY,
+} from "@/constants/constants";
 
 const EmailLoginForm = () => {
   const {
@@ -38,6 +43,7 @@ const EmailLoginForm = () => {
     defaultValues: {
       email: "",
       password: "",
+      turnstileToken: "",
     },
   });
 
@@ -118,6 +124,38 @@ const EmailLoginForm = () => {
             )}
           />
         </CardContent>
+
+        <Controller
+          control={control}
+          name="turnstileToken"
+          render={({ fieldState, field }) => (
+            <Field>
+              <div className="w-full flex items-center justify-center">
+                <Turnstile
+                  siteKey={
+                    process.env.NODE_ENV === "production"
+                      ? CAPTCHA_CLIENT_KEY
+                      : CAPTCHA_CLIENT_DUMMY_KEY
+                  }
+                  onSuccess={(token) => field.onChange(token)}
+                  onExpire={() => field.onChange("")}
+                  onError={() => {
+                    field.onChange("");
+                    toast.error("Verification failed. Please try again.", {
+                      position: "top-center",
+                    });
+                  }}
+                  options={{
+                    theme: "light",
+                  }}
+                />
+              </div>
+              <FieldError className="px-8">
+                {fieldState.error ? fieldState.error.message : ""}
+              </FieldError>
+            </Field>
+          )}
+        />
         <Link
           href="/"
           className="flex items-center justify-end px-6 text-sm font-medium text-gray-500 underline"

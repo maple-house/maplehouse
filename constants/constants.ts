@@ -22,21 +22,43 @@ export const USER_INDEX_PREFIX = "user_sessions:"; //Prefix by which user hash a
 //Roles 
 export const APP_ROLES = ["admin","client"] as const;
 
-//Password
+//Hashing
 export const MEMORY_COST = 19456; // 19MiB
 export const TIME_COST = 2;
 export const PARALLELISM = 1;
+export const DUMMY_HASH  = "$argon2id$v=19$m=65536,t=3,p=4$c29tZXNhbHQ$RdescudvJCsgt3ub+b+dWRWJTmaaJObG"
+
+//Password
 export const PASSWORD_VERIFICATION_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\w\s])\S{8,16}$/;
-export const DEV_FAKE_IP = "127.0.0.1"
-export const PASSWORD_PREFIX = "pass_meta:";
-export const PASSWORD_FREE_ATTEMPTS = 3;          // failures before any delay
-export const PASSWORD_MAX_ATTEMPTS = 10;          // lockdown on the 10th failure
-export const PASSWORD_STEP_MS = 3 * 60 * 1000;    // delay grows 3 min per extra failure
-export const PASSWORD_WINDOW_SEC = 24 * 60 * 60;  // counter resets after 24h without failures
-export const PASSWORD_LOCK_SEC = 24 * 60 * 60;    // lockdown, counted from the 10th failure
+export const DEV_FAKE_IP = "127.0.0.1";
+export const PASS_BACKOFF_EXP = 1.5;
+
+//Password Key Prefixes
+export const PASS_PREFIX = "pass_meta";
+export const PASS_LOCK_PREFIX = "pass_lock";
+export const PASS_EMAIL_PREFIX = "pass_email";
+
+//Password Expiry Time
+export const PASS_LOCK_EXPIRY_SEC = 10;                         //10 Sec 
+export const PASS_EMAIL_EXPIRY_SEC = 60 * 60;                   //1 Hour
+export const PASS_META_EXPIRY_SEC = 5 * 24 * 60 * 60;           //5 Days
+
+//Password Attempts
+export const PASS_EMAIL_ATTEMPTS = 50;
+export const PASS_FREE_ATTEMPTS = 3;                            // failures before any delay
+export const PASS_MAX_ATTEMPTS = 10;                            // lockdown on the 10th failure
+
+//Password Durations
+export const PASS_FINAL_LOCKDOWN_DURATION_SEC = 24 * 60 * 60;   //Final Lockdown Duration 24 hours
+export const PASS_BACKOFF_STEPS_SEC = 3 * 60;                   //Backoff Step Duration 3 mins
+
 
 //Mail
 export const YEAR_EST = "2026";
 export const SUPPORT_MAIL = "info.maplehouse.in";
 export const APP_NAME = "Maple House";
 export const BUSINESS_ADDRESS = "";
+
+//Captcha
+export const CAPTCHA_CLIENT_KEY = "0x4AAAAAAGfmit8BMvD_ZDL8";
+export const CAPTCHA_CLIENT_DUMMY_KEY = "1x00000000000000000000AA"
