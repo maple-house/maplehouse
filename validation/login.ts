@@ -3,7 +3,11 @@ import z from "zod";
 
 const LoginEmailValidationSchema = z.object({
     email : z.email({error : "Invalid Email"}),
-    password : z.string({error : "Invalid Password"}).regex(PASSWORD_VERIFICATION_REGEX, {error : "Invalid Password"})
+    password : z.string({error : "Invalid Password"}).regex(PASSWORD_VERIFICATION_REGEX, {error : "Invalid Password"}),
+    turnstileToken: z
+    .string({ error : "Verification is required" })
+    .min(1, "Verification is required")
+    .max(2048, "Invalid verification token"),
 })
 
 type TypeLoginEmailValidationSchema = z.infer<typeof LoginEmailValidationSchema>;
