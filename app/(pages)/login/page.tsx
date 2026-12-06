@@ -3,9 +3,6 @@ import EmailLoginForm from "./EmailLoginForm";
 import OTPLoginForm from "./OTPLoginForm";
 import { readSessionByToken } from "@/lib/auth/session";
 import { getOTPState } from "@/lib/auth/otp";
-import { db } from "@/lib/drizzle/config";
-import { UserTable } from "@/lib/drizzle/schema";
-import { eq } from "drizzle-orm";
 import Logo from "@/app/components/Logo";
 import { redirect } from "next/navigation";
 
@@ -34,12 +31,7 @@ async function LoginPage() {
     }
 
     if (session_info.auth_state === "otp") {
-      const user = await db
-        .select()
-        .from(UserTable)
-        .where(eq(UserTable.id, session_info.user_id));
-
-      const otp_data = await getOTPState(user[0].email);
+      const otp_data = await getOTPState(session_info.user_id);
 
       return <OTPLoginForm {...otp_data} />;
     }

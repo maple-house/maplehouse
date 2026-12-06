@@ -5,19 +5,25 @@ export const SESSION_COOKIE_NAME = "SSID";
 export const OTP_LENGTH = 6; //Length of the OTP
 export const OTP_RETRIES = 3; //How many OTPs a user can request
 export const OTP_VERIFICATION_ATTEMPTS = 3; //Attempts given for each OTP
-export const OTP_EXPIRY_TIME_SECONDS = 10 * 60; //10 Minutes
-export const OTP_META_EXPIRY_TIME_SECONDS = 24 * 60 * 60; //24 Hours
-export const OTP_RESEND_COOLDOWN_DURATION_SECONDS = 1 //1 Minute
 export const OTP_VALIDATION_REGEX = /^\d+$/;
 
+
+//OTP Durations
+export const OTP_EXPIRY_TIME_SEC = 10 * 60; //10 Minutes
+export const OTP_META_EXPIRY_TIME_SEC = 24 * 60 * 60; //24 Hours
+export const OTP_RESEND_COOLDOWN_DURATION_SECONDS = 15 //15 sec
+
 // OTP Prefixes
-export const OTP_PREFIX = "otp:";
-export const OTP_META_PREFIX = "otp_meta:"
+export const OTP_PREFIX = "otp";
+export const OTP_META_PREFIX = "otp_meta";
+export const OTP_LOCK_PREFIX = "otp_lock";
+export const OTP_COOLDOWN_PREFIX = "otp_cd"
 
 //Session 
 export const SESSION_PREFIX = "session:"; //Prefix by which session are stored in redis
 export const TOKEN_BYTES = 32; //32 bytes or 256 bit size of the token
 export const USER_INDEX_PREFIX = "user_sessions:"; //Prefix by which user hash are stored in redis
+export const SESSION_EXPIRY_MS = 7 * 24 * 60 * 60 * 1000; //7 Days
 
 //Roles 
 export const APP_ROLES = ["admin","client"] as const;
