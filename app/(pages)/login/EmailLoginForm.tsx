@@ -25,9 +25,9 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
-import { Turnstile } from "@marsidev/react-turnstile";
+import { Turnstile, TurnstileInstance } from "@marsidev/react-turnstile";
 import {
   CAPTCHA_CLIENT_DUMMY_KEY,
   CAPTCHA_CLIENT_KEY,
@@ -38,6 +38,7 @@ const EmailLoginForm = () => {
     control,
     handleSubmit,
     formState: { isSubmitting },
+    setValue,
   } = useForm({
     resolver: zodResolver(LoginEmailValidationSchema),
     defaultValues: {
@@ -47,6 +48,8 @@ const EmailLoginForm = () => {
     },
   });
 
+  const turnstileRef = useRef<TurnstileInstance>(null);
+
   const [visiblePassword, setVisiblePassword] = useState(false);
 
   async function submit(data: TypeLoginEmailValidationSchema) {
@@ -54,6 +57,8 @@ const EmailLoginForm = () => {
 
     if (error) {
       toast.error(error, { position: "top-center" });
+      turnstileRef.current?.reset();
+      setValue("turnstileToken", "");
     } else {
       toast.success("OTP Sent", { position: "top-center" });
     }
@@ -137,6 +142,7 @@ const EmailLoginForm = () => {
                       ? CAPTCHA_CLIENT_KEY
                       : CAPTCHA_CLIENT_DUMMY_KEY
                   }
+                  ref={turnstileRef}
                   onSuccess={(token) => field.onChange(token)}
                   onExpire={() => field.onChange("")}
                   onError={() => {

@@ -7,7 +7,7 @@ async function lockdown_mail(email : string,name : string,time : Date, location 
         const info = await transporter.sendMail({
             from: 'info@maplehouse.in', // sender address
             to: email, // list of recipients
-            subject: "OTP for login", // subject line
+            subject: "Suspicious login detected", // subject line
             html: template(name,time,location,device,ip), // HTML body
         });
     } catch (error : any) {
