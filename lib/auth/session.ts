@@ -135,7 +135,8 @@ export async function invalidateAllSessionsForUser(
 
 export async function updateSession(
   token: string,
-  patch: Partial<UserSession>
+  patch: Partial<UserSession>,
+  ttl? : number,
 ): Promise<void> {
   const hash = await hashToken(token);
   const key = SESSION_PREFIX + hash;
@@ -158,8 +159,13 @@ export async function updateSession(
     throw new AppError("Corrupted Data", false);
   }
 
+  if(ttl) {
+    await redis.setex(key, ttl ,serialized_data);
+  }else {
+    await redis.set(key,serialized_data,"KEEPTTL");
+  }
 
   // KEEPTTL — auth_state changes (e.g. step-up re-verification for a
   // sensitive action) shouldn't reset how much time is left on the session.
-  await redis.set(key, serialized_data, "KEEPTTL");
+  
 }

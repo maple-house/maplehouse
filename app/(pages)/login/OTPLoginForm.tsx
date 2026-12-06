@@ -64,12 +64,13 @@ const OTPLoginForm = ({
 
   async function submit(data: TypeLoginOTPValidationSchema) {
     const { error, role } = await LoginOTPAction(data);
-    setValue("otp", "");
 
     if (error) {
       toast.error(error, { position: "top-center" });
+      setValue("otp", "");
     } else {
       toast.success("Logged In", { position: "top-center" });
+      setValue("otp", "");
       if (role === "admin") {
         router.push("/admin");
       } else {
@@ -120,10 +121,14 @@ const OTPLoginForm = ({
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>OTP Sent on Registered Email</CardTitle>
-          <CardDescription onClick={() => resend()}>
+          <CardDescription
+            onClick={() =>
+              resend_remaining === max_otp_resends ? () => {} : resend()
+            }
+          >
             Haven't received OTP yet?{" "}
             <span
-              className={`underline ${resendLoading ? "pointer-events-none text-neutral-300 cursor-none" : "text-blue-600 cursor-pointer"}`}
+              className={`underline ${resendLoading || resend_remaining === max_otp_resends ? "pointer-events-none text-neutral-300 cursor-none" : "text-blue-600 cursor-pointer"}`}
             >
               {`Resend OTP ${max_otp_resends - resend_remaining}/${max_otp_resends}`}
             </span>
@@ -186,8 +191,8 @@ const OTPLoginForm = ({
             type="submit"
             className="w-full"
             disabled={
-              verification_attempts === max_verification_attempts ||
-              isSubmitting
+              isSubmitting ||
+              verification_attempts === max_verification_attempts
             }
           >
             Login {isSubmitting ? <Spinner /> : <ArrowRight />}

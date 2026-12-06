@@ -14,7 +14,7 @@ type TypeLoginEmailValidationSchema = z.infer<typeof LoginEmailValidationSchema>
 
 
 const LoginOTPValidationSchema = z.object({
-    otp : z.string().length(6,{error : "Invalid OTP"}).regex(OTP_VALIDATION_REGEX,{error : "Invalid OTP"}),
+    otp : z.string({error : "Required OTP"}).length(6,{error : "Invalid OTP"}).regex(OTP_VALIDATION_REGEX,{error : "Invalid OTP"}),
 })
 
 type TypeLoginOTPValidationSchema = z.infer<typeof LoginOTPValidationSchema>;

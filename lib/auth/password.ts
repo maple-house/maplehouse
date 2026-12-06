@@ -1,6 +1,9 @@
 import { hash, verify } from "argon2";
 import { MEMORY_COST, TIME_COST, PARALLELISM } from "@/constants/constants";
 import { AppError } from "@/utils/error/AppError";
+
+
+
 const pepperEnv = process.env.PASSWORD_PEPPER;
 if (!pepperEnv) throw new AppError("Password pepper is not set", false);
 const PASSWORD_PEPPER = Buffer.from(pepperEnv, "base64");
