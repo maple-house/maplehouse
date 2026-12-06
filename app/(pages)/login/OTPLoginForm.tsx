@@ -122,13 +122,11 @@ const OTPLoginForm = ({
         <CardHeader>
           <CardTitle>OTP Sent on Registered Email</CardTitle>
           <CardDescription
-            onClick={() =>
-              resend_remaining === max_otp_resends ? () => {} : resend()
-            }
+            onClick={() => (resend_remaining === 0 ? () => {} : resend())}
           >
             Haven't received OTP yet?{" "}
             <span
-              className={`underline ${resendLoading || resend_remaining === max_otp_resends ? "pointer-events-none text-neutral-300 cursor-none" : "text-blue-600 cursor-pointer"}`}
+              className={`underline ${resendLoading || resend_remaining === 0 ? "pointer-events-none text-neutral-300 cursor-none" : "text-blue-600 cursor-pointer"}`}
             >
               {`Resend OTP ${max_otp_resends - resend_remaining}/${max_otp_resends}`}
             </span>
