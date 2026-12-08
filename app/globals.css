@@ -1,26 +1,328 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Dark mode follows a .dark class on <html> (set by next-themes) */
+@custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)));
+
+/* Light Theme */
+:root,
+.light {
+	/* Neutral */
+	--canvas: #f5f8f8;
+	--board: #ffffff;
+	--sunk: #eff3f4;
+	--folder: #eef3f3;
+	--ink: #0f1b24;
+	--ink-2: #44505b;
+	--ink-3: #626c77;
+	--line: #e6ecee;
+	--line-strong: #d3dce0;
+
+	/* Accent: Lagoon */
+	--lagoon: #9c5536;
+	--lagoon-hover: #85462b;
+	--lagoon-soft: #f8ede6;
+	--lagoon-ink: #743a22;
+	--on-lagoon: #ffffff;
+
+	/* Navigation */
+	--side-bg: #ffffff;
+	--side-ink: #0f1b24;
+	--side-ink-2: #5b6670;
+	--side-active: #e6f4f2;
+	--side-line: #e6ecee;
+
+	/* Status: text/dot + soft ground */
+	--ok: #267a1b;
+	--ok-soft: #ecf7e6;
+	--warn: #b27402;
+	--warn-soft: #fef3c7;
+	--bad: #ce2626;
+	--bad-soft: #fdecec;
+	--info: #1d4ed8;
+	--info-soft: #eaf0fe;
+	--mute: #64707b;
+	--mute-soft: #eff3f4;
+
+	/* Category tints: ground + icon */
+	--tint-sky: #e7f1fd;
+	--icon-sky: #2563eb;
+	--tint-mint: #e3f6ee;
+	--icon-mint: #059669;
+	--tint-lilac: #efebfd;
+	--icon-lilac: #7c3aed;
+	--tint-butter: #fdf5dc;
+	--icon-butter: #a16207;
+	--tint-slate: #e9eef4;
+	--icon-slate: #475569;
+	--tint-blush: #fdecf1;
+	--icon-blush: #db2777;
+
+	/* Shadows */
+	--shadow-card: 0 1px 2px rgb(15 27 36 / 0.04), 0 0 0 1px rgb(15 27 36 / 0.05);
+	--shadow-1: 0 2px 6px rgb(15 27 36 / 0.06);
+	--shadow-2: 0 16px 40px rgb(15 27 36 / 0.12), 0 2px 8px rgb(15 27 36 / 0.06);
+
+	/* shadcn/ui variable names, mapped to the tokens above */
+	--background: var(--canvas);
+	--foreground: var(--ink);
+	--card: var(--board);
+	--card-foreground: var(--ink);
+	--popover: var(--board);
+	--popover-foreground: var(--ink);
+	--primary: var(--lagoon);
+	--primary-foreground: var(--on-lagoon);
+	--secondary: var(--board);
+	--secondary-foreground: var(--ink);
+	--muted: var(--sunk);
+	--muted-foreground: var(--ink-3);
+	--accent: var(--sunk);
+	--accent-foreground: var(--ink);
+	--destructive: var(--bad);
+	--border: var(--line);
+	--input: var(--line-strong);
+	--ring: var(--lagoon);
+	--radius: 10px;
+	--sidebar: var(--side-bg);
+	--sidebar-foreground: var(--side-ink);
+	--sidebar-primary: var(--lagoon);
+	--sidebar-primary-foreground: var(--on-lagoon);
+	--sidebar-accent: var(--side-active);
+	--sidebar-accent-foreground: var(--lagoon-ink);
+	--sidebar-border: var(--side-line);
+	--sidebar-ring: var(--lagoon);
+}
+
+/* Dark Theme */
+.dark {
+	--canvas: #0c1013;
+	--board: #141a1f;
+	--sunk: #1b2228;
+	--folder: #1b2228;
+	--ink: #f2f6f7;
+	--ink-2: #bac4ca;
+	--ink-3: #8d99a1;
+	--line: #222a31;
+	--line-strong: #2e3840;
+
+	--lagoon: #d58c6a;
+	--lagoon-hover: #e3a586;
+	--lagoon-soft: #33241e;
+	--lagoon-ink: #f2c6ae;
+	--on-lagoon: #2a1409;
+
+	--side-bg: #0f1418;
+	--side-ink: #f2f6f7;
+	--side-ink-2: #8d99a1;
+	--side-active: #0f2e2c;
+	--side-line: #1e262c;
+
+	--ok: #62c454;
+	--warn: #caa058;
+	--bad: #f65c5c;
+	--info: #60a5fa;
+	--mute: #71717a;
+	/* Soft grounds = tone at 14% over the panel colour */
+	--ok-soft: color-mix(in oklab, var(--ok) 14%, var(--board));
+	--warn-soft: color-mix(in oklab, var(--warn) 14%, var(--board));
+	--bad-soft: color-mix(in oklab, var(--bad) 14%, var(--board));
+	--info-soft: color-mix(in oklab, var(--info) 14%, var(--board));
+	--mute-soft: var(--sunk);
+
+	--icon-sky: #60a5fa;
+	--icon-mint: #34d399;
+	--icon-lilac: #a78bfa;
+	--icon-butter: #facc15;
+	--icon-slate: #94a3b8;
+	--icon-blush: #f472b6;
+	--tint-sky: color-mix(in oklab, var(--icon-sky) 16%, var(--board));
+	--tint-mint: color-mix(in oklab, var(--icon-mint) 16%, var(--board));
+	--tint-lilac: color-mix(in oklab, var(--icon-lilac) 16%, var(--board));
+	--tint-butter: color-mix(in oklab, var(--icon-butter) 16%, var(--board));
+	--tint-slate: color-mix(in oklab, var(--icon-slate) 16%, var(--board));
+	--tint-blush: color-mix(in oklab, var(--icon-blush) 16%, var(--board));
+
+	--shadow-card: 0 0 0 1px rgb(255 255 255 / 0.06);
+	--shadow-1: 0 2px 6px rgb(0 0 0 / 0.4);
+	--shadow-2: 0 16px 40px rgb(0 0 0 / 0.55);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+	--font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+
+	/* Design-system names */
+	--color-canvas: var(--canvas);
+	--color-board: var(--board);
+	--color-sunk: var(--sunk);
+	--color-folder: var(--folder);
+	--color-ink: var(--ink);
+	--color-ink-2: var(--ink-2);
+	--color-ink-3: var(--ink-3);
+	--color-line: var(--line);
+	--color-line-strong: var(--line-strong);
+
+	--color-lagoon: var(--lagoon);
+	--color-lagoon-hover: var(--lagoon-hover);
+	--color-lagoon-soft: var(--lagoon-soft);
+	--color-lagoon-ink: var(--lagoon-ink);
+	--color-on-lagoon: var(--on-lagoon);
+
+	--color-side-bg: var(--side-bg);
+	--color-side-ink: var(--side-ink);
+	--color-side-ink-2: var(--side-ink-2);
+	--color-side-active: var(--side-active);
+	--color-side-line: var(--side-line);
+
+	--color-ok: var(--ok);
+	--color-ok-soft: var(--ok-soft);
+	--color-warn: var(--warn);
+	--color-warn-soft: var(--warn-soft);
+	--color-bad: var(--bad);
+	--color-bad-soft: var(--bad-soft);
+	--color-info: var(--info);
+	--color-info-soft: var(--info-soft);
+	--color-mute: var(--mute);
+	--color-mute-soft: var(--mute-soft);
+
+	--color-tint-sky: var(--tint-sky);
+	--color-icon-sky: var(--icon-sky);
+	--color-tint-mint: var(--tint-mint);
+	--color-icon-mint: var(--icon-mint);
+	--color-tint-lilac: var(--tint-lilac);
+	--color-icon-lilac: var(--icon-lilac);
+	--color-tint-butter: var(--tint-butter);
+	--color-icon-butter: var(--icon-butter);
+	--color-tint-slate: var(--tint-slate);
+	--color-icon-slate: var(--icon-slate);
+	--color-tint-blush: var(--tint-blush);
+	--color-icon-blush: var(--icon-blush);
+
+	/* shadcn/ui names */
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+	--color-sidebar: var(--sidebar);
+	--color-sidebar-foreground: var(--sidebar-foreground);
+	--color-sidebar-primary: var(--sidebar-primary);
+	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+	--color-sidebar-accent: var(--sidebar-accent);
+	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+	--color-sidebar-border: var(--sidebar-border);
+	--color-sidebar-ring: var(--sidebar-ring);
+
+	/* Radius: rounded-swatch, rounded-control, rounded-chip, rounded-panel, rounded-screen */
+	--radius-swatch: 10px;
+	--radius-control: 10px;
+	--radius-chip: 14px;
+	--radius-panel: 18px;
+	--radius-screen: 24px;
+	/* shadcn's rounded-sm/md/lg/xl */
+	--radius-sm: calc(var(--radius) - 4px);
+	--radius-md: calc(var(--radius) - 2px);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) + 4px);
+
+	/* Shadows: shadow-card, shadow-1, shadow-2 */
+	--shadow-card: var(--shadow-card);
+	--shadow-1: var(--shadow-1);
+	--shadow-2: var(--shadow-2);
+
+	/* Type scale: text-display, text-h1 … text-figure */
+	--text-display: 3.75rem;
+	--text-display--line-height: 1.02;
+	--text-display--letter-spacing: -0.03em;
+	--text-display--font-weight: 700;
+	--text-h1: 1.875rem;
+	--text-h1--line-height: 1.1;
+	--text-h1--letter-spacing: -0.02em;
+	--text-h1--font-weight: 700;
+	--text-h2: 1.5rem;
+	--text-h2--line-height: 1.15;
+	--text-h2--letter-spacing: -0.015em;
+	--text-h2--font-weight: 700;
+	--text-h3: 1.0625rem;
+	--text-h3--line-height: 1.3;
+	--text-h3--font-weight: 600;
+	--text-body: 0.875rem;
+	--text-body--line-height: 1.5;
+	--text-nav: 0.875rem;
+	--text-nav--line-height: 1.4;
+	--text-nav--font-weight: 500;
+	--text-meta: 0.78125rem;
+	--text-meta--line-height: 1.4;
+	--text-meta--font-weight: 500;
+	--text-code: 0.84375rem;
+	--text-code--line-height: 1.3;
+	--text-code--font-weight: 700;
+	--text-figure: 1.625rem;
+	--text-figure--line-height: 1.1;
+	--text-figure--font-weight: 700;
+
+	/* Breakpoints from DESIGN.md: phone 390, tablet 768, desktop 1100, wide 1440 */
+	--breakpoint-phone: 390px;
+	--breakpoint-tablet: 768px;
+	--breakpoint-desktop: 1100px;
+	--breakpoint-wide: 1440px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Base */
+@layer base {
+	* {
+		border-color: var(--line);
+	}
+	html {
+		color-scheme: light;
+	}
+	html.dark {
+		color-scheme: dark;
+	}
+	.light {
+		color-scheme: light;
+	}
+	body {
+		background: var(--canvas);
+		color: var(--ink);
+		font-family: var(--font-sans);
+		font-size: var(--text-body);
+		line-height: 1.5;
+		font-variant-numeric: tabular-nums;
+		-webkit-font-smoothing: antialiased;
+	}
+	::selection {
+		background: var(--lagoon-soft);
+		color: var(--lagoon-ink);
+	}
+	:focus-visible {
+		outline: 2px solid var(--lagoon);
+		outline-offset: 2px;
+	}
+	a {
+		color: var(--lagoon-ink);
+		text-underline-offset: 3px;
+	}
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-property: opacity, color, background-color, border-color !important;
+		scroll-behavior: auto !important;
+	}
 }
