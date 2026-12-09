@@ -1,1 +1,2 @@
-export * from "./user.table";
+export * from "./tables";
+export * from "./views";

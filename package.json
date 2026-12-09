@@ -7,7 +7,7 @@
 		"build": "next build",
 		"start": "next start",
 		"lint": "eslint",
-		"db:generate": "drizzle-kit generate",
+		"db:generate": "tsx scripts/db-generate.ts",
 		"db:migrate": "drizzle-kit migrate",
 		"db:migrate:prod": "NODE_ENV=production drizzle-kit migrate"
 	},
@@ -40,6 +40,7 @@
 		"eslint": "^9",
 		"eslint-config-next": "16.4.4",
 		"tailwindcss": "^4",
+		"tsx": "^4.23.15",
 		"typescript": "^5"
 	}
 }
