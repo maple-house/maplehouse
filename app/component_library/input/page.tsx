@@ -12,7 +12,7 @@ import {
 } from "@/components/inputs/CustomInput";
 import { cn } from "@/lib/utils";
 import { PasswordInput, PasswordStrengthInput } from "@/components/inputs/PasswordInput";
-import { defaultPasswordRules } from "@/lib/password-rules";
+import { defaultPasswordRules } from "@/lib/helpers/password-rules";
 
 export const metadata: Metadata = { title: "Input · Component library" };
 

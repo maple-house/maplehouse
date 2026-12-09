@@ -10,7 +10,11 @@ import {
 	type InputGroupProps,
 } from "@/components/inputs/CustomInput";
 import { cn } from "@/lib/utils";
-import { defaultPasswordRules, passwordRuleMet, type PasswordRule } from "@/lib/password-rules";
+import {
+	defaultPasswordRules,
+	passwordRuleMet,
+	type PasswordRule,
+} from "@/lib/helpers/password-rules";
 
 type PasswordInputProps = Omit<React.ComponentProps<typeof InputGroupInput>, "type"> &
 	Pick<InputGroupProps, "size" | "tone">;
