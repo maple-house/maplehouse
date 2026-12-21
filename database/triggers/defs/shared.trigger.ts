@@ -1,5 +1,7 @@
 // zz_touch, y_history, z_no_delete, z_no_truncate on every table except history.
 
+import { DELETABLE } from "@/constants/DATABASE";
+
 const TABLES = [
 	"states",
 	"company_profile",
@@ -64,19 +66,6 @@ const TABLES = [
 	"settlements",
 	"settlement_orders",
 	"messages",
-];
-
-// The only tables whose rows the app may delete.
-const DELETABLE = [
-	"product_recommendations",
-	"variant_media",
-	"distributor_brands",
-	"price_sheet_brand_distributors",
-	"price_rules",
-	"price_sheet_items",
-	"requirement_items",
-	"requirement_line_overrides",
-	"direct_lines",
 ];
 
 const shared = (t: string) => `

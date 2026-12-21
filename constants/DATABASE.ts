@@ -128,5 +128,18 @@ export const SECRET_TEMPLATES = [
 	"pin_reset",
 ] as const;
 
+// The only tables whose rows the app may delete (no z_no_delete trigger, and DELETE granted to maple_app).
+export const DELETABLE: readonly string[] = [
+	"product_recommendations",
+	"variant_media",
+	"distributor_brands",
+	"price_sheet_brand_distributors",
+	"price_rules",
+	"price_sheet_items",
+	"requirement_items",
+	"requirement_line_overrides",
+	"direct_lines",
+];
+
 // History action
 export type HistoryAction = "insert" | "update" | "delete";

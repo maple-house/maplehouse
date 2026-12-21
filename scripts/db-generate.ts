@@ -4,6 +4,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import * as functions from "../database/functions";
 import * as triggers from "../database/triggers";
 import * as indexes from "../database/indexes";
+import { seeds } from "../database/seeds";
 
 const OUT = "drizzle/migrations";
 const HASH_FILE = "drizzle/routines.sha256";
@@ -13,7 +14,12 @@ const run = (cmd: string) => execSync(cmd, { stdio: "inherit" });
 run("npx drizzle-kit generate");
 
 // 2. Functions before triggers, since triggers call functions. Indexes the Drizzle diff cannot write.
-const sql = [...Object.values(functions), ...Object.values(triggers), ...Object.values(indexes)]
+const sql = [
+	...Object.values(functions),
+	...Object.values(triggers),
+	...Object.values(indexes),
+	seeds,
+]
 	.map((s) => s.trim())
 	.join("\n--> statement-breakpoint\n");
 
