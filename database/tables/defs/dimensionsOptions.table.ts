@@ -12,7 +12,7 @@ export const dimensionsOptions = pgTable(
 	},
 	(t) => [
 		unique("dimensions_options_size_key").on(t.lengthFt, t.widthFt),
-		check("dimensions_options_code_check", sql`btrim(${t.code}) <> ''`),
+		check("dimensions_options_code_check", sql`${t.code} = btrim(${t.code}) AND ${t.code} <> ''`),
 		check("dimensions_options_size_check", sql`${t.lengthFt} > 0 AND ${t.widthFt} > 0`),
 	],
 );

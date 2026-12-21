@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
-import { check, foreignKey, pgTable, smallint, timestamp, varchar } from "drizzle-orm/pg-core";
-import { states } from "./state.table";
+import { check, pgTable, smallint, timestamp, varchar } from "drizzle-orm/pg-core";
+import { addressRules, matches, PHONE, requiredAddress, trimmed } from "../helpers";
 
 export const companyProfile = pgTable(
 	"company_profile",
@@ -9,11 +9,8 @@ export const companyProfile = pgTable(
 		legalName: varchar("legal_name", { length: 200 }).notNull(),
 		tradeName: varchar("trade_name", { length: 200 }),
 		gstin: varchar("gstin", { length: 15 }).notNull(),
-		addressLine1: varchar("address_line_1", { length: 200 }).notNull(),
-		addressLine2: varchar("address_line_2", { length: 200 }),
-		city: varchar("city", { length: 100 }).notNull(),
-		stateCode: varchar("state_code", { length: 2 }).notNull(),
-		postalCode: varchar("postal_code", { length: 6 }).notNull(),
+		...requiredAddress(),
+		country: varchar("country", { length: 60 }).notNull().default("India"),
 		email: varchar("email", { length: 254 }),
 		phone: varchar("phone", { length: 20 }),
 		createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
@@ -21,16 +18,18 @@ export const companyProfile = pgTable(
 	},
 	(t) => [
 		check("company_profile_id_check", sql`${t.id} = 1`),
-		foreignKey({
-			name: "company_profile_state_code_fkey",
-			columns: [t.stateCode],
-			foreignColumns: [states.code],
-		}),
+		...addressRules("company_profile", t),
+		// The seller is always in India.
+		check("company_profile_country_check", sql`${t.country} = 'India'`),
+		trimmed("company_profile", t.legalName),
+		trimmed("company_profile", t.tradeName),
+		matches("company_profile", t.phone, PHONE),
 		check(
 			"company_profile_gstin_check",
 			sql`${t.gstin} ~ '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$'`,
 		),
 		check("company_profile_gstin_state_check", sql`left(${t.gstin}, 2) = ${t.stateCode}`),
+		check("company_profile_email_check", sql`${t.email} ~ '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'`),
 	],
 );
 

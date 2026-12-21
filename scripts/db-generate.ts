@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import * as functions from "../database/functions";
 import * as triggers from "../database/triggers";
+import * as indexes from "../database/indexes";
 
 const OUT = "drizzle/migrations";
 const HASH_FILE = "drizzle/routines.sha256";
@@ -11,8 +12,8 @@ const run = (cmd: string) => execSync(cmd, { stdio: "inherit" });
 // 1. Tables + views: normal Drizzle diff.
 run("npx drizzle-kit generate");
 
-// 2. Functions before triggers, since triggers call functions.
-const sql = [...Object.values(functions), ...Object.values(triggers)]
+// 2. Functions before triggers, since triggers call functions. Indexes the Drizzle diff cannot write.
+const sql = [...Object.values(functions), ...Object.values(triggers), ...Object.values(indexes)]
 	.map((s) => s.trim())
 	.join("\n--> statement-breakpoint\n");
 

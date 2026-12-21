@@ -138,8 +138,8 @@ export const hardwareTypeOptions = pgEnum("hardware_type_optoins", [
 export type HardwareTypes = (typeof hardwareTypeOptions.enumValues)[number];
 
 // Use Area Options
-export const useAreaOptions = pgEnum("use_area_options", ["Indoor", "Outdoor", "Both"]);
-export type UseAreas = (typeof useAreaOptions.enumValues)[number];
+export const areaOptions = pgEnum("use_area_options", ["Indoor", "Outdoor", "Both"]);
+export type UseAreas = (typeof areaOptions.enumValues)[number];
 
 // Water Resistance Options
 export const waterResistanceOptions = pgEnum("water_resistance_options", [
@@ -300,3 +300,11 @@ export const plyTypes = pgEnum("ply_types", [
 	"Marine Ply",
 ]);
 export type PlyTypes = (typeof plyTypes.enumValues)[number];
+
+// Bend Options
+export const bendOptions = pgEnum("bend_options", [
+	"non-bendable",
+	"semi-bendable",
+	"90-degree-bendable",
+]);
+export type BendOptions = (typeof bendOptions.enumValues)[number];

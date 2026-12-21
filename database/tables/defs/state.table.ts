@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, pgTable, timestamp, unique, varchar } from "drizzle-orm/pg-core";
+import { check, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core";
 
 export const states = pgTable(
 	"states",
@@ -10,7 +10,8 @@ export const states = pgTable(
 		updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
 	},
 	(t) => [
-		unique("states_name_key").on(t.name),
+		uniqueIndex("states_name_once").on(sql`lower(${t.name})`),
+		check("states_name_trimmed", sql`${t.name} = btrim(${t.name}) AND ${t.name} <> ''`),
 		check("states_code_check", sql`${t.code} ~ '^[0-9]{2}$'`),
 	],
 );
