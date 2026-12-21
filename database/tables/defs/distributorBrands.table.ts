@@ -14,8 +14,8 @@ export const distributorBrands = pgTable(
 	},
 	(t) => [
 		primaryKey({ name: `${T}_pkey`, columns: [t.brandId, t.distributorId] }),
-		link(T, [t.brandId], [brands.id]),
-		link(T, [t.distributorId], [distributors.id]),
+		link(`${T}_brand_id_fkey`, [t.brandId], [brands.id]),
+		link(`${T}_distributor_id_fkey`, [t.distributorId], [distributors.id]),
 	],
 );
 

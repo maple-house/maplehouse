@@ -19,8 +19,12 @@ export const distributorRatesDLP = pgTable(
 	(t) => [
 		trimmed(T, t.supplierCode),
 		primaryKey({ name: `${T}_pkey`, columns: [t.variantId, t.distributorId] }),
-		link(T, [t.distributorId], [distributors.id]),
-		link(T, [t.variantId, t.productId], [productVariants.id, productVariants.productId]),
+		link(`${T}_distributor_id_fkey`, [t.distributorId], [distributors.id]),
+		link(
+			`${T}_variant_id_product_id_fkey`,
+			[t.variantId, t.productId],
+			[productVariants.id, productVariants.productId],
+		),
 		positive(T, t.dlpPaise),
 	],
 );
