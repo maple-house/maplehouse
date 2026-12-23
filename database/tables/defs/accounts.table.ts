@@ -9,10 +9,12 @@ import {
 	uuid,
 	varchar,
 } from "drizzle-orm/pg-core";
-import { notBlank, trimmed } from "../helpers";
+import { notBlank, timestamps, trimmed } from "../helpers";
+
+const T = "accounts";
 
 export const accounts = pgTable(
-	"accounts",
+	T,
 	{
 		id: uuid("id").primaryKey().defaultRandom(),
 		role: varchar("role", { length: 30 }).notNull(),
@@ -28,36 +30,35 @@ export const accounts = pgTable(
 		sessionVersion: integer("session_version").notNull().default(1),
 		deactivationReason: varchar("deactivation_reason", { length: 500 }),
 		loginLockedUntil: timestamp("login_locked_until", { withTimezone: true }),
-		createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
-		updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+		...timestamps(),
 	},
 	(t) => [
-		trimmed("accounts", t.firstName),
-		trimmed("accounts", t.lastName),
-		trimmed("accounts", t.gender),
-		notBlank("accounts", t.passwordHash),
-		unique("accounts_id_role_key").on(t.id, t.role),
+		trimmed(T, t.firstName),
+		trimmed(T, t.lastName),
+		trimmed(T, t.gender),
+		notBlank(T, t.passwordHash),
+		unique(`${T}_id_role_key`).on(t.id, t.role),
 		check(
-			"accounts_status_check",
+			`${T}_status_check`,
 			sql`${t.status} IN ('invited', 'active', 'restricted', 'deactivated')`,
 		),
-		check("accounts_email_check", sql`${t.email} ~ '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'`),
-		check("accounts_mobile_check", sql`${t.mobile} ~ '^\\+91[6-9][0-9]{9}$'`),
-		check("accounts_role_check", sql`${t.role} IN ('admin', 'partner')`),
+		check(`${T}_email_check`, sql`${t.email} ~ '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'`),
+		check(`${T}_mobile_check`, sql`${t.mobile} ~ '^\\+91[6-9][0-9]{9}$'`),
+		check(`${T}_role_check`, sql`${t.role} IN ('admin', 'partner')`),
 		check(
-			"accounts_check",
+			`${T}_check`,
 			sql`${t.status} <> 'active' OR (${t.passwordHash} IS NOT NULL AND ${t.emailVerifiedAt} IS NOT NULL)`,
 		),
 		check(
-			"accounts_check1",
+			`${T}_check1`,
 			sql`NOT (${t.status} = 'active' AND ${t.role} = 'partner') OR ${t.mobileVerifiedAt} IS NOT NULL`,
 		),
 		check(
-			"accounts_check2",
+			`${T}_check2`,
 			sql`${t.status} NOT IN ('restricted', 'deactivated') OR ${t.deactivationReason} IS NOT NULL`,
 		),
-		uniqueIndex("accounts_email_once").on(sql`lower(${t.email})`),
-		uniqueIndex("accounts_mobile_once").on(t.mobile),
+		uniqueIndex(`${T}_email_once`).on(sql`lower(${t.email})`),
+		uniqueIndex(`${T}_mobile_once`).on(t.mobile),
 	],
 );
 

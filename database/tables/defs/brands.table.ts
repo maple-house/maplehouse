@@ -8,10 +8,12 @@ import {
 	uniqueIndex,
 	varchar,
 } from "drizzle-orm/pg-core";
-import { addressRules, optionalAddress } from "../helpers";
+import { addressRules, optionalAddress, timestamps } from "../helpers";
+
+const T = "brands";
 
 export const brands = pgTable(
-	"brands",
+	T,
 	{
 		id: bigint("id", { mode: "bigint" }).primaryKey().generatedAlwaysAsIdentity(),
 		name: varchar("name", { length: 100 }).notNull(),
@@ -19,22 +21,18 @@ export const brands = pgTable(
 		salesContact: varchar("sales_contact", { length: 20 }),
 		warehouseContact: varchar("warehouse_contact", { length: 20 }),
 		archivedAt: timestamp("archived_at", { withTimezone: true }),
-		createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
-		updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+		...timestamps(),
 	},
 	(t) => [
+		check(`${T}_sales_contact_format_check`, sql`${t.salesContact} ~ '^[+][1-9][0-9]{6,14}$'`),
 		check(
-			"brands_sales_contact_format_check",
-			sql`${t.salesContact} ~ '^[+][1-9][0-9]{6,14}$'`,
-		),
-		check(
-			"brands_warehouse_contact_format_check",
+			`${T}_warehouse_contact_format_check`,
 			sql`${t.warehouseContact} ~ '^[+][1-9][0-9]{6,14}$'`,
 		),
-		unique("brands_id_name_key").on(t.id, t.name),
+		unique(`${T}_id_name_key`).on(t.id, t.name),
 		...addressRules("brands", t),
-		uniqueIndex("brands_name_once").on(sql`lower(${t.name})`),
-		check("brands_name_trimmed", sql`${t.name} = btrim(${t.name}) AND ${t.name} <> ''`),
+		uniqueIndex(`${T}_name_once`).on(sql`lower(${t.name})`),
+		check(`${T}_name_trimmed`, sql`${t.name} = btrim(${t.name}) AND ${t.name} <> ''`),
 	],
 );
 

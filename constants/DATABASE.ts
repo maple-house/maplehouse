@@ -10,6 +10,7 @@ export const VARIANT_MEDIA_PURPOSE = [
 	"render",
 	"info",
 	"gallery",
+	"document",
 ] as const;
 export type VariantMediaPurpose = (typeof VARIANT_MEDIA_PURPOSE)[number];
 

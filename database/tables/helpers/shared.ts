@@ -17,13 +17,13 @@ export const MOBILE_IN = "^\\+91[6-9][0-9]{9}$";
 export const PHONE = "^[+][1-9][0-9]{6,14}$";
 /** 15-character GSTIN, e.g. 27ABCDE1234F1Z5. Use with `matches()` */
 export const GSTIN = "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$";
-/** Invoice / credit not number: prefix-financial year-running number, e.g. INV-2627-000001. Use with `matches()` */
+/** Invoice / credit note number: prefix-financial year-running number, e.g. INV-2627-000001. Use with `matches()` */
 export const DOC_NUMBER = "^[A-Z]{1,4}-[0-9]{4}-[0-9]{6}$";
 /** HSN code: 4, 6 or 8 digits, e.g. 4823 or 48239090. Use with `matches()` */
 export const HSN = "^[0-9]{4}([0-9]{2}){0,2}$";
 
 /**
- * `created_at` and `updated_at` (timestampz, not null, default now()).
+ * `created_at` and `updated_at` (timestamptz, not null, default now()).
  * Every table except `history`. The touch trigger keeps them correct.
  * @example { id: runningId(), name: varchar("name", { length: 100 }), ...timestamps() }
  */
@@ -49,7 +49,7 @@ export const uuidId = () => uuid("id").primaryKey().defaultRandom();
 
 /**
  * Money column in paise (bigint). Rs.1 = 100 paise.
- * @param name Column name in the database, ending in `_paise` or `_total`, e.g. "mrp _paise".
+ * @param name Column name in the database, ending in `_paise` or `_total`, e.g. "mrp_paise".
  * @example mrpPaise: paise("mrp_paise").notNull()
  */
 export const paise = (name: string) => bigint(name, { mode: "bigint" });
@@ -85,7 +85,7 @@ export const trimmed = (table: string, col: AnyPgColumn) =>
 	check(`${table}_${col.name}_trimmed`, sql`${col} = btrim(${col}) AND ${col} <> ''`);
 
 /**
- * Unique index `<table>_<column>_once` on lower(column): "Acme" and "acne" can't both exist.
+ * Unique index `<table>_<column>_once` on lower(column): "Acme" and "acme" can't both exist.
  * @param table Table name, e.g. "brands".
  * @param col The column, e.g. `t.name`.
  * @example nameOnce("brands", t.name)
@@ -107,7 +107,7 @@ export const oneOf = (table: string, col: AnyPgColumn, values: readonly string[]
  * Check `<table>_<column>_check`: the value must match a regex. NULL passes.
  * @param table Table name, e.g. "accounts".
  * @param col The column, e.g. `t.email`.
- * @param pattern A Postgres regex: EMAIL, MOBILE_IN, PHONE, GSTIN or you own.
+ * @param pattern A Postgres regex: EMAIL, MOBILE_IN, PHONE, GSTIN or your own.
  * @example matches("accounts", t.email, EMAIL)
  */
 export const matches = (table: string, col: AnyPgColumn, pattern: string) =>

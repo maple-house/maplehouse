@@ -1,20 +1,13 @@
-import {
-	bigint,
-	check,
-	foreignKey,
-	pgTable,
-	timestamp,
-	uniqueIndex,
-	uuid,
-	varchar,
-} from "drizzle-orm/pg-core";
-import { trimmed } from "../helpers";
+import { bigint, check, pgTable, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
+import { link, timestamps, trimmed } from "../helpers";
 import { partners } from "./partners.table";
 import { admins } from "./admins.table";
 import { sql } from "drizzle-orm";
 
+const T = "partner_bank_accounts";
+
 export const partnerBankAccounts = pgTable(
-	"partner_bank_accounts",
+	T,
 	{
 		id: bigint("id", { mode: "bigint" }).primaryKey().generatedAlwaysAsIdentity(),
 		partnerId: uuid("partner_id").notNull(),
@@ -24,37 +17,18 @@ export const partnerBankAccounts = pgTable(
 		bankName: varchar("bank_name", { length: 100 }).notNull(),
 		status: varchar("status", { length: 30 }).notNull().default("pending"),
 		decidedBy: uuid("decided_by"),
-		createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
-		updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+		...timestamps(),
 	},
 	(t) => [
-		trimmed("partner_bank_accounts", t.holderName),
-		trimmed("partner_bank_accounts", t.bankName),
-		foreignKey({
-			name: "partner_bank_accounts_partner_id_fkey",
-			columns: [t.partnerId],
-			foreignColumns: [partners.id],
-		})
-			.onUpdate("restrict")
-			.onDelete("restrict"),
-		foreignKey({
-			name: "partner_bank_accounts_decided_by_fkey",
-			columns: [t.decidedBy],
-			foreignColumns: [admins.id],
-		})
-			.onUpdate("restrict")
-			.onDelete("restrict"),
-		check("partner_bank_accounts_ifsc_check", sql`${t.ifsc} ~ '^[A-Z]{4}0[A-Z0-9]{6}$'`),
+		trimmed(T, t.holderName),
+		trimmed(T, t.bankName),
+		link(`${T}_partner_id_fkey`, [t.partnerId], [partners.id]),
+		link(`${T}_decided_by_fkey`, [t.decidedBy], [admins.id]),
+		check(`${T}_ifsc_check`, sql`${t.ifsc} ~ '^[A-Z]{4}0[A-Z0-9]{6}$'`),
+		check(`${T}_account_number_check`, sql`${t.accountNumber} ~ '^[0-9]{9,18}$'`),
+		check(`${T}_check`, sql`(${t.status} = 'pending') = (${t.decidedBy} IS NULL)`),
 		check(
-			"partner_bank_accounts_account_number_check",
-			sql`${t.accountNumber} ~ '^[0-9]{9,18}$'`,
-		),
-		check(
-			"partner_bank_accounts_check",
-			sql`(${t.status} = 'pending') = (${t.decidedBy} IS NULL)`,
-		),
-		check(
-			"partner_bank_accounts_status_check",
+			`${T}_status_check`,
 			sql`${t.status} IN ('pending', 'approved', 'rejected', 'replaced')`,
 		),
 		uniqueIndex("one_approved_bank")

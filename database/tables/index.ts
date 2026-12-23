@@ -40,7 +40,7 @@ export * from "./defs/requirementLineOverrides.table";
 export * from "./defs/stockChecks.table";
 export * from "./defs/stockCheckLines.table";
 export * from "./defs/proformas.table";
-export * from "./defs/proformaLines.tables";
+export * from "./defs/proformaLines.table";
 export * from "./defs/directDocs.table";
 export * from "./defs/directLines.table";
 export * from "./defs/payments.table";

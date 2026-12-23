@@ -20,4 +20,4 @@ export const distributorBrands = pgTable(
 );
 
 export type DistributorBrand = typeof distributorBrands.$inferSelect;
-export type NewDistibutorBrand = typeof distributorBrands.$inferInsert;
+export type NewDistributorBrand = typeof distributorBrands.$inferInsert;

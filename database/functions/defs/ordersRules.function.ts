@@ -223,6 +223,9 @@ BEGIN
         PERFORM fail('not_reconciled', 'The distributor money for this order is not reconciled');
     END IF;
     IF s.method = 'cash' THEN
+        IF (SELECT method FROM payments WHERE id = ord.payment_id) <> 'cash' THEN
+            PERFORM fail('not_cash', 'Settle in cash only when the customer paid cash');
+        END IF;
         SELECT coalesce(sum(order_earnings(order_id)), 0) INTO so_far FROM settlement_orders WHERE settlement_id = s.id;
         IF so_far + order_earnings(ord.id) >= 20000000 THEN
             PERFORM fail('cash_limit', 'A cash settlement must stay under Rs 2 lakh');

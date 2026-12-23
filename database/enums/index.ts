@@ -51,13 +51,13 @@ export const gradeOptions = pgEnum("grade_options", ["MR", "BWR", "BWP", "HMR"])
 export type Grades = (typeof gradeOptions.enumValues)[number];
 
 // Core Options
-export const coreOtions = pgEnum("core_options", [
+export const coreOptions = pgEnum("core_options", [
 	"Hardwood",
 	"Poplar",
 	"Gurjan",
 	"Alternate (Hardwood + Poplar)",
 ]);
-export type Cores = (typeof coreOtions.enumValues)[number];
+export type Cores = (typeof coreOptions.enumValues)[number];
 
 // Wood Type Options
 export const woodTypeOptions = pgEnum("wood_type_options", [
@@ -213,7 +213,7 @@ export const veneerCutOptions = pgEnum("veneer_cut_options", [
 ]);
 export type VeneerCuts = (typeof veneerCutOptions.enumValues)[number];
 
-// Natuaral or Recon Options
+// Natural or Recon Options
 export const naturalOrReconOptions = pgEnum("natural_or_recon_options", ["Natural", "Recon"]);
 export type NaturalOrRecon = (typeof naturalOrReconOptions.enumValues)[number];
 

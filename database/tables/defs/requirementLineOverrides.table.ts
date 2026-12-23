@@ -32,4 +32,4 @@ export const requirementLineOverrides = pgTable(
 );
 
 export type RequirementLineOverride = typeof requirementLineOverrides.$inferSelect;
-export type NewRequirementLIneOverride = typeof requirementLineOverrides.$inferInsert;
+export type NewRequirementLineOverride = typeof requirementLineOverrides.$inferInsert;

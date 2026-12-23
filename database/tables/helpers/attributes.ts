@@ -15,7 +15,7 @@ import { dimensionsOptions } from "../defs/dimensionsOptions.table";
 import { finishOptions } from "../defs/finishOptions.table";
 
 /**
- * The columns every attrubutes table has: `variant_id` (PK), `product_id`, `kind_id` (defaults to this kind) and timestamps.
+ * The columns every attributes table has: `variant_id` (PK), `product_id`, `kind_id` (defaults to this kind) and timestamps.
  * @param kindId the fixed kind id for this table, from `KIND.<kind>.id`
  * @example ...attributeKeys(KIND_ID),
  */

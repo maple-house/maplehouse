@@ -42,7 +42,7 @@ export const louverAttributes = pgTable(
 		dimensions: dimensionsColumn(),
 		thicknessMm: numeric("thickness_mm"),
 		finish: finishColumn(),
-		coloutFamily: colourFamilyOptions("colour_family"),
+		colourFamily: colourFamilyOptions("colour_family"),
 		texture: textureOptions("texture"),
 		piecesPerPack: numeric("pieces_per_pack"),
 		colourName: varchar("colour_name", { length: 100 }),

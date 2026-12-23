@@ -167,6 +167,10 @@ BEGIN
         END IF;
     ELSIF TG_OP = 'UPDATE' AND OLD.status = 'draft' AND NEW.status = 'sent' AND NEW.revises IS NOT NULL THEN
         UPDATE direct_docs SET status = 'replaced' WHERE id = NEW.revises AND status IN ('sent', 'expired');
+        ELSIF TG_OP = 'UPDATE' AND NEW.status = 'cancelled' AND OLD.status <> 'cancelled' AND NEW.quotation_id IS NOT NULL THEN
+        -- The quotation can be sold again, unless a newer version was sent meanwhile.
+        UPDATE direct_docs q SET status = 'sent' WHERE q.id = NEW.quotation_id AND q.status = 'accepted'
+           AND NOT EXISTS (SELECT 1 FROM direct_docs n WHERE n.revises = q.id AND n.status NOT IN ('draft', 'cancelled'));
     END IF;
     RETURN NULL;
 END $$;
@@ -201,8 +205,16 @@ BEGIN
         total := pf.total_paise;
         IF NEW.method = 'cash' THEN PERFORM cash_limit(pf.customer_id, NEW.amount_paise); END IF;
         PERFORM need_owner(pf.partner_id);
-        IF pf.status <> 'open' OR app_now() >= pf.expires_at THEN
+        IF pf.status NOT IN ('open', 'expired') THEN
             PERFORM fail('proforma_closed', 'This proforma is not open for payment');
+        END IF;
+        IF pf.status = 'expired' OR app_now() >= pf.expires_at THEN
+            PERFORM 1 FROM requirements WHERE id = pf.requirement_id AND status NOT IN ('in_review', 'ordered', 'closed') FOR UPDATE;
+            IF NOT FOUND OR EXISTS (SELECT 1 FROM proformas WHERE requirement_id = pf.requirement_id AND id <> pf.id
+                                    AND status IN ('open', 'payment_marked', 'in_review')) THEN
+                PERFORM fail('requirement_moved_on', 'This requirement is finished or has a newer proforma');
+            END IF;
+            NEW.review_reason := coalesce(NEW.review_reason, 'Paid after the proforma expired');
         END IF;
     ELSE
         SELECT * INTO d FROM direct_docs WHERE id = NEW.direct_id FOR UPDATE;
@@ -245,6 +257,9 @@ BEGIN
         total := coalesce((SELECT total_paise FROM proformas WHERE id = NEW.proforma_id),
                           (SELECT total_paise FROM direct_docs WHERE id = NEW.direct_id));
         IF NEW.amount_paise <> total THEN PERFORM fail('not_full', 'Only the full amount can be verified'); END IF;
+        IF OLD.status = 'review' AND coalesce(btrim(NEW.decision_reason), '') = '' THEN
+        PERFORM fail('reason_needed', 'Give a reason for the review decision');
+        END IF;
     ELSIF NEW.status = 'closed' THEN
         IF coalesce(btrim(NEW.decision_reason), '') = '' THEN PERFORM fail('reason_needed', 'Give a reason to close'); END IF;
     ELSIF NEW.status = 'review' THEN
@@ -259,9 +274,9 @@ BEGIN
     RETURN NEW;
 END $$;
 
--- verified: order + invoice, frees the slot. review / closed: the document waits again.
+-- verified: order + invoice, frees the slot. Closed from review: the document closes too. Closed from marked: it waits again.
 CREATE OR REPLACE FUNCTION payment_after() RETURNS trigger LANGUAGE plpgsql AS $$
-DECLARE pf proformas; d direct_docs; o uuid;
+DECLARE pf proformas; d direct_docs; o uuid; was_review boolean := OLD.status = 'review';
 BEGIN
     IF NEW.status = OLD.status THEN RETURN NULL; END IF;
     IF NEW.proforma_id IS NOT NULL THEN
@@ -291,10 +306,10 @@ BEGIN
         END IF;
         PERFORM make_invoice(o);
     ELSIF pf.id IS NOT NULL THEN
-        UPDATE proformas SET status = CASE NEW.status WHEN 'review' THEN 'in_review' ELSE 'open' END WHERE id = pf.id;
-        UPDATE requirements SET status = CASE NEW.status WHEN 'review' THEN 'in_review' ELSE 'locked' END WHERE id = pf.requirement_id;
+        UPDATE proformas SET status = CASE WHEN NEW.status = 'review' THEN 'in_review' WHEN was_review THEN 'closed' ELSE 'open' END WHERE id = pf.id;
+        UPDATE requirements SET status = CASE WHEN NEW.status = 'review' THEN 'in_review' WHEN was_review THEN 'closed' ELSE 'locked' END WHERE id = pf.requirement_id;
     ELSE
-        UPDATE direct_docs SET status = CASE NEW.status WHEN 'review' THEN 'in_review' ELSE 'ready' END WHERE id = d.id;
+        UPDATE direct_docs SET status = CASE WHEN NEW.status = 'review' THEN 'in_review' WHEN was_review THEN 'closed' ELSE 'ready' END WHERE id = d.id;
     END IF;
     RETURN NULL;
 END $$;

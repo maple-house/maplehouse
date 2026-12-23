@@ -5,7 +5,7 @@ import { states } from "../defs/state.table";
 
 /**
  * Address columns, the same in every table. Line 2 is the only optional part of an address
- * Use `optionalAddress()` where the whole address my be left out (all parts empty or all filled)
+ * Use `optionalAddress()` where the whole address may be left out (all parts empty or all filled)
  * @example { ...optionalAddress() } and in the checks: ...addressRules(T, t)
  */
 export const optionalAddress = () => ({

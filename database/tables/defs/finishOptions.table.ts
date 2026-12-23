@@ -1,18 +1,20 @@
 import { sql } from "drizzle-orm";
-import { check, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core";
+import { check, pgTable, uniqueIndex, varchar } from "drizzle-orm/pg-core";
+import { timestamps } from "../helpers";
+
+const T = "finish_options";
 
 export const finishOptions = pgTable(
-	"finish_options",
+	T,
 	{
 		code: varchar("code", { length: 15 }).primaryKey(),
 		name: varchar("name", { length: 100 }).notNull(),
-		createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
-		updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+		...timestamps(),
 	},
 	(t) => [
-		check("finish_options_code_check", sql`${t.code} = btrim(${t.code}) AND ${t.code} <> ''`),
-		uniqueIndex("finish_options_name_once").on(sql`lower(${t.name})`),
-		check("finish_options_name_trimmed", sql`${t.name} = btrim(${t.name}) AND ${t.name} <> ''`),
+		check(`${T}_code_check`, sql`${t.code} = btrim(${t.code}) AND ${t.code} <> ''`),
+		uniqueIndex(`${T}_name_once`).on(sql`lower(${t.name})`),
+		check(`${T}_name_trimmed`, sql`${t.name} = btrim(${t.name}) AND ${t.name} <> ''`),
 	],
 );
 

@@ -15,10 +15,6 @@ BEGIN
             PERFORM fail('bad_status', 'A requirement can only go back to editing or be closed');
         END IF;
     END IF;
-    IF NEW.customer_id IS NOT NULL
-       AND NOT EXISTS (SELECT 1 FROM customers WHERE id = NEW.customer_id AND partner_id = NEW.partner_id) THEN
-        PERFORM fail('not_your_customer', 'Pick one of your own customers');
-    END IF;
     RETURN NEW;
 END $$;
 

@@ -10,7 +10,7 @@ export const stockChecks = pgTable(
 	T,
 	{
 		id: uuidId(),
-		requirementsId: uuid("requirement_id").notNull(),
+		requirementId: uuid("requirement_id").notNull(),
 		status: varchar("status", { length: 30 })
 			.notNull()
 			.$type<StockCheckStatus>()
@@ -22,16 +22,16 @@ export const stockChecks = pgTable(
 		...timestamps(),
 	},
 	(t) => [
-		link(`${T}_requirement_id_fkey`, [t.requirementsId], [requirements.id]),
+		link(`${T}_requirement_id_fkey`, [t.requirementId], [requirements.id]),
 		check(`${T}_check`, sql`${t.validUntil} = ${t.answeredAt} + INTERVAL '30 minutes'`),
 		check(
 			`${T}_check1`,
 			sql`${t.acceptedAt} IS NULL OR (${t.answeredAt} IS NOT NULL AND ${t.acceptedAt} >= ${t.answeredAt})`,
 		),
 		oneOf(T, t.status, STOCK_CHECK_STATUSES),
-		index("checks_by_requirement").on(t.requirementsId),
+		index("checks_by_requirement").on(t.requirementId),
 		uniqueIndex("one_live_check")
-			.on(t.requirementsId)
+			.on(t.requirementId)
 			.where(sql`${t.status} <> 'void'`),
 	],
 );

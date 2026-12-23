@@ -32,7 +32,7 @@ BEGIN
         IF actor() IS NULL THEN
             -- Flows with no session: accepting an invite, resets, login lockout.
             IF NOT ch <@ ARRAY['password_hash', 'email_verified_at', 'mobile_verified_at', 'status', 'login_locked_until', 'session_version']
-               OR (NEW.status <> OLD.status AND NOT (OLD.status = 'invited' AND NEW.status = 'active')) THEN
+               OR (NEW.status <> OLD.status AND NOT (OLD.role = 'admin' AND OLD.status = 'invited' AND NEW.status = 'active')) THEN
                 PERFORM fail('not_allowed', 'This account change needs a signed-in user');
             END IF;
         ELSIF actor() = NEW.id AND OLD.status = 'active' THEN
@@ -43,6 +43,12 @@ BEGIN
         ELSE
             PERFORM fail('not_allowed', 'You cannot change this account');
         END IF;
+    END IF;
+
+    IF from_app() AND why() IS NULL AND (
+           (OLD.status IN ('restricted', 'deactivated') AND NEW.status IN ('invited', 'active'))
+        OR (OLD.login_locked_until > app_now() AND (NEW.login_locked_until IS NULL OR NEW.login_locked_until < OLD.login_locked_until))) THEN
+        PERFORM fail('reason_needed', 'Give a reason to end a lockdown or turn an account back on');
     END IF;
 
     -- The last active Admin stays active.
@@ -56,7 +62,8 @@ BEGIN
     IF NEW.session_version < OLD.session_version THEN
         PERFORM fail('session_version', 'session_version only goes up');
     END IF;
-    IF ch && ARRAY['password_hash', 'status', 'email', 'mobile'] AND NEW.session_version = OLD.session_version THEN
+    IF (ch && ARRAY['password_hash', 'status', 'email', 'mobile']
+        OR ('login_locked_until' = ANY (ch) AND NEW.login_locked_until > app_now())) AND NEW.session_version = OLD.session_version THEN
         NEW.session_version := OLD.session_version + 1;
     END IF;
     RETURN NEW;
