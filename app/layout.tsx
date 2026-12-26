@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Figtree } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "next-themes";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import Toaster from "@/components/toast/Toaster";
 
 const figtree = Figtree({
 	variable: "--font-figtree",
@@ -22,7 +24,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 		>
 			<body className="min-h-full flex flex-col">
 				<ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-					{children}
+					<TooltipProvider delayDuration={300}>{children}</TooltipProvider>
+					<Toaster />
 				</ThemeProvider>
 			</body>
 		</html>

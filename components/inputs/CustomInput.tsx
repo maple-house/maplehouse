@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
+import { cva } from "class-variance-authority";
 import { Input as ShadcnInput } from "@/components/ui/input";
 import { Textarea as ShadcnTextarea } from "@/components/ui/textarea";
 import {
@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/input-group";
 import { cn } from "@/lib/utils";
 
-/** Shared by every field. Add a tone = add one line. */
 const tones = {
 	default: "",
 	warn: "border-warn focus-within:border-warn!",
@@ -43,10 +42,7 @@ const inputGroupVariants = cva("bg-board ring-0! focus-within:border-info! dark:
 	defaultVariants: { size: "md", tone: "default" },
 });
 
-type InputProps = Omit<React.ComponentProps<typeof ShadcnInput>, "size"> &
-	VariantProps<typeof inputVariants>;
-
-function Input({ size, tone, className, ...props }: InputProps) {
+const Input = ({ size, tone, className, ...props }: InputProps) => {
 	return (
 		<ShadcnInput
 			aria-invalid={tone === "bad" || undefined}
@@ -54,12 +50,31 @@ function Input({ size, tone, className, ...props }: InputProps) {
 			{...props}
 		/>
 	);
-}
+};
 
-type TextareaProps = React.ComponentProps<typeof ShadcnTextarea> &
-	VariantProps<typeof textareaVariants>;
+const Textarea = ({ tone, className, ...props }: TextareaProps) => {
+	const { id, value, maxLength } = props;
 
-function Textarea({ tone, className, ...props }: TextareaProps) {
+	if (maxLength && typeof value === "string") {
+		const countId = id && `${id}-count`;
+
+		return (
+			<InputGroup tone={tone} className={className}>
+				<InputGroupTextarea
+					aria-invalid={tone === "bad" || undefined}
+					className="min-h-20 px-3"
+					{...props}
+					aria-describedby={cn(props["aria-describedby"], countId) || undefined}
+				/>
+				<InputGroupAddon align="block-end" className="justify-end text-meta tabular-nums">
+					<span id={countId} className={cn(value.length >= maxLength && "text-warn")}>
+						{value.length} / {maxLength}
+					</span>
+				</InputGroupAddon>
+			</InputGroup>
+		);
+	}
+
 	return (
 		<ShadcnTextarea
 			aria-invalid={tone === "bad" || undefined}
@@ -67,22 +82,19 @@ function Textarea({ tone, className, ...props }: TextareaProps) {
 			{...props}
 		/>
 	);
-}
+};
 
-type InputGroupProps = React.ComponentProps<typeof ShadcnInputGroup> &
-	VariantProps<typeof inputGroupVariants>;
-
-/** For tone="bad", also put aria-invalid on the InputGroupInput inside, so screen readers hear it. */
-function InputGroup({ size, tone, className, ...props }: InputGroupProps) {
+const InputGroup = ({ size, tone, className, ...props }: InputGroupProps) => {
 	return (
 		<ShadcnInputGroup
 			className={cn(inputGroupVariants({ size, tone }), className)}
 			{...props}
 		/>
 	);
-}
+};
 
 export {
+	inputVariants,
 	Input,
 	Textarea,
 	InputGroup,
@@ -91,7 +103,6 @@ export {
 	InputGroupInput,
 	InputGroupText,
 	InputGroupTextarea,
-	type InputProps,
-	type TextareaProps,
-	type InputGroupProps,
+	textareaVariants,
+	inputGroupVariants,
 };

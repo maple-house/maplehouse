@@ -1,27 +1,18 @@
 "use client";
 
-import * as React from "react";
+import { useId, useState } from "react";
 import { CircleCheck, CircleX, Eye, EyeOff, Lock } from "lucide-react";
 import {
 	InputGroup,
 	InputGroupAddon,
 	InputGroupButton,
 	InputGroupInput,
-	type InputGroupProps,
 } from "@/components/inputs/CustomInput";
 import { cn } from "@/lib/utils";
-import {
-	defaultPasswordRules,
-	passwordRuleMet,
-	type PasswordRule,
-} from "@/lib/helpers/password-rules";
+import { defaultPasswordRules, passwordRuleMet } from "@/lib/helpers/password-rules";
 
-type PasswordInputProps = Omit<React.ComponentProps<typeof InputGroupInput>, "type"> &
-	Pick<InputGroupProps, "size" | "tone">;
-
-/** Password with a show/hide toggle. */
-function PasswordInput({ size, tone, className, ...props }: PasswordInputProps) {
-	const [visible, setVisible] = React.useState(false);
+const PasswordInput = ({ size, tone, className, ...props }: PasswordInputProps) => {
+	const [visible, setVisible] = useState(false);
 
 	return (
 		<InputGroup size={size} tone={tone} className={className}>
@@ -48,15 +39,9 @@ function PasswordInput({ size, tone, className, ...props }: PasswordInputProps) 
 			</InputGroupAddon>
 		</InputGroup>
 	);
-}
-
-type PasswordStrengthInputProps = PasswordInputProps & {
-	rules?: PasswordRule[];
-	rulesTitle?: string;
 };
 
-/** New-password field: bars (one per rule) and a checklist that ticks as rules are met. */
-function PasswordStrengthInput({
+const PasswordStrengthInput = ({
 	rules = defaultPasswordRules,
 	rulesTitle = "Must contain:",
 	id,
@@ -65,20 +50,22 @@ function PasswordStrengthInput({
 	onChange,
 	"aria-describedby": describedBy,
 	...props
-}: PasswordStrengthInputProps) {
-	const autoId = React.useId();
+}: PasswordStrengthInputProps) => {
+	const autoId = useId();
 	const inputId = id ?? autoId;
 	const listId = `${inputId}-rules`;
 
-	const [innerValue, setInnerValue] = React.useState(String(defaultValue ?? ""));
+	const [innerValue, setInnerValue] = useState(String(defaultValue ?? ""));
 	const current = value !== undefined ? String(value) : innerValue;
 
 	const met = rules.map((rule) => passwordRuleMet(rule, current));
 	const metCount = met.filter(Boolean).length;
+	const fillWidth = `${(metCount / rules.length) * 100}%`;
+
 	const barColour =
-		metCount === rules.length ? "bg-ok"
-		: metCount / rules.length >= 0.5 ? "bg-warn"
-		: "bg-bad";
+		metCount === rules.length ? "text-ok"
+		: metCount / rules.length >= 0.5 ? "text-warn"
+		: "text-bad";
 
 	return (
 		<div className="grid gap-2.5">
@@ -95,15 +82,21 @@ function PasswordStrengthInput({
 				{...props}
 			/>
 
-			<div className="flex gap-1.5" aria-hidden="true">
-				{rules.map((rule, i) => (
-					<span
+			<div
+				className={cn("relative flex gap-1.5 transition-colors duration-500", barColour)}
+				aria-hidden="true"
+			>
+				{rules.map((rule) => (
+					<div
 						key={rule.label}
-						className={cn(
-							"h-1 flex-1 rounded-full bg-line transition-colors",
-							i < metCount && barColour,
-						)}
-					/>
+						className="h-1 w-full rounded-full bg-line"
+						style={{ clipPath: "inset(0 round 99px)" }}
+					>
+						<div
+							className="absolute top-0 left-0 h-full rounded-full bg-current transition-[width] duration-500 ease-out"
+							style={{ width: fillWidth }}
+						/>
+					</div>
 				))}
 			</div>
 
@@ -114,13 +107,13 @@ function PasswordStrengthInput({
 						<li
 							key={rule.label}
 							className={cn(
-								"flex items-center gap-2",
+								"flex items-center gap-2 transition-colors duration-200 ease-out",
 								met[i] ? "text-ink" : "text-ink-3",
 							)}
 						>
 							{met[i] ?
 								<CircleCheck
-									className="size-3.75 shrink-0 text-ok"
+									className="size-3.75 shrink-0 animate-pop text-ok"
 									aria-hidden="true"
 								/>
 							:	<CircleX className="size-3.75 shrink-0" aria-hidden="true" />}
@@ -136,11 +129,6 @@ function PasswordStrengthInput({
 			</p>
 		</div>
 	);
-}
-
-export {
-	PasswordInput,
-	PasswordStrengthInput,
-	type PasswordInputProps,
-	type PasswordStrengthInputProps,
 };
+
+export { PasswordInput, PasswordStrengthInput };

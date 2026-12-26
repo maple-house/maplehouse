@@ -1,0 +1,35 @@
+const ROUTES = {
+	HOME: "/",
+	COMPONENT_LIBRARY: "/admin/component_library",
+	ADMIN: {
+		CATALOGUE: "/admin/catalogue",
+		STOCK_CHECKS: "/admin/stock-checks",
+		ORDERS: "/admin/orders",
+		PAYMENTS: "/admin/payments",
+		DELIVERY: "/admin/delivery",
+		QUOTATIONS: "/admin/quotations",
+		PRODUCTS: "/admin/products",
+		PRICE_SHEETS: "/admin/price-sheets",
+		DISTRIBUTORS: "/admin/distributors",
+		PARTNERS: "/admin/partners",
+		SETTLEMENTS: "/admin/settlements",
+		PROFILE: "/admin/settings/profile",
+		APPEARANCE: "/admin/settings/appearance",
+		COMPANY: "/admin/settings/company",
+		ADMINS: "/admin/settings/admins",
+	},
+	PARTNER: {
+		CATALOGUE: "/partners/catalogue",
+		REQUIREMENTS: "/partners/requirements",
+		ORDERS: "/partners/orders",
+		CUSTOMERS: "/partners/customers",
+		EARNINGS: "/partners/earnings",
+		SETTLEMENTS: "/partners/settlements",
+		PROFILE: "/partners/settings/profile",
+		APPEARANCE: "/partners/settings/appearance",
+		BANK: "/partners/settings/bank",
+		SECURITY: "/partners/settings/security",
+	},
+};
+
+export default ROUTES;

@@ -1,0 +1,145 @@
+import type {
+	DIRECT_DOC_STATUSES,
+	EarningsStatus,
+	FileStatus,
+	MessageStatus,
+	OrderChangeRequestStatus,
+	OrderReplacementStatus,
+	OrderStatus,
+	PaymentStatus,
+	PriceSheetVersionsStatus,
+	ProformaStatus,
+	RefundStatus,
+	RemittanceStatus,
+	RequirementStatus,
+	StockCheckStatus,
+} from "@/constants/DATABASE";
+
+type Looks<T extends string> = Record<T, StatusLook>;
+
+// The word and tone of every status in the app. Grouped, because "closed" or "open" differs by record.
+export const STATUSES = {
+	requirement: {
+		editable: { label: "Editable", tone: "mute" },
+		checking: { label: "Checking stock", tone: "info" },
+		ready: { label: "Ready", tone: "ok" },
+		locked: { label: "Locked", tone: "mute" },
+		in_review: { label: "In review", tone: "warn" },
+		ordered: { label: "Ordered", tone: "ok" },
+		closed: { label: "Closed", tone: "spent" },
+	} satisfies Looks<RequirementStatus>,
+	price: {
+		allowed: { label: "Allowed", tone: "ok" },
+		confirm: { label: "Confirm", tone: "warn" },
+		blocked: { label: "Blocked", tone: "bad" },
+	},
+	stockCheck: {
+		waiting: { label: "Waiting on distributor", tone: "info" },
+		answered: { label: "Answered", tone: "ok" },
+		void: { label: "Void", tone: "spent" },
+	} satisfies Looks<StockCheckStatus>,
+	proforma: {
+		open: { label: "Open", tone: "info" },
+		payment_marked: { label: "Payment marked", tone: "info" },
+		in_review: { label: "In review", tone: "warn" },
+		paid: { label: "Paid", tone: "ok" },
+		expired: { label: "Expired", tone: "spent" },
+		cancelled: { label: "Cancelled", tone: "spent" },
+		closed: { label: "Closed", tone: "spent" },
+	} satisfies Looks<ProformaStatus>,
+	quotation: {
+		draft: { label: "Draft", tone: "mute" },
+		sent: { label: "Sent", tone: "info" },
+		accepted: { label: "Accepted", tone: "ok" },
+		expired: { label: "Expired", tone: "spent" },
+		replaced: { label: "Replaced", tone: "spent" },
+		cancelled: { label: "Cancelled", tone: "spent" },
+	} satisfies Looks<(typeof DIRECT_DOC_STATUSES.quotation)[number]>,
+	sale: {
+		draft: { label: "Draft", tone: "mute" },
+		ready: { label: "Ready for payment", tone: "info" },
+		payment_marked: { label: "Payment marked", tone: "info" },
+		in_review: { label: "In review", tone: "warn" },
+		paid: { label: "Paid", tone: "ok" },
+		closed: { label: "Closed", tone: "spent" },
+		cancelled: { label: "Cancelled", tone: "spent" },
+	} satisfies Looks<(typeof DIRECT_DOC_STATUSES.sale)[number]>,
+	payment: {
+		marked: { label: "Payment marked", tone: "info" },
+		review: { label: "In review", tone: "warn" },
+		verified: { label: "Verified", tone: "ok" },
+		closed: { label: "Payment rejected", tone: "bad" },
+	} satisfies Looks<PaymentStatus>,
+	order: {
+		confirmed: { label: "Confirmed", tone: "ok" },
+		part_dispatched: { label: "Part dispatched", tone: "warn" },
+		dispatched: { label: "Dispatched", tone: "info" },
+		delivered: { label: "Delivered", tone: "ok" },
+	} satisfies Looks<OrderStatus>,
+	changeRequest: {
+		open: { label: "Open", tone: "info" },
+		approved: { label: "Approved", tone: "ok" },
+		rejected: { label: "Rejected", tone: "bad" },
+	} satisfies Looks<OrderChangeRequestStatus>,
+	replacement: {
+		open: { label: "Open", tone: "info" },
+		delivered: { label: "Delivered", tone: "ok" },
+		cancelled: { label: "Cancelled", tone: "spent" },
+	} satisfies Looks<OrderReplacementStatus>,
+	refund: {
+		scheduled: { label: "Scheduled", tone: "info" },
+		refunded: { label: "Refunded", tone: "ok" },
+	} satisfies Looks<RefundStatus>,
+	earnings: {
+		provisional: { label: "Provisional", tone: "mute" },
+		locked: { label: "Locked", tone: "info" },
+		settled: { label: "Settled", tone: "ok" },
+	} satisfies Looks<EarningsStatus>,
+	remittance: {
+		pending: { label: "Pending", tone: "info" },
+		part_received: { label: "Part received", tone: "warn" },
+		received: { label: "Received", tone: "info" },
+		reconciled: { label: "Reconciled", tone: "ok" },
+		disputed: { label: "Disputed", tone: "bad" },
+	} satisfies Looks<RemittanceStatus>,
+	account: {
+		invited: { label: "Invited", tone: "info" },
+		active: { label: "Active", tone: "ok" },
+		// Not in accounts.status: use it when partners.pin_locked_at is set.
+		pin_locked: { label: "PIN locked", tone: "warn" },
+		restricted: { label: "Restricted", tone: "bad" },
+		deactivated: { label: "Deactivated", tone: "spent" },
+	},
+	bankAccount: {
+		pending: { label: "Waiting for approval", tone: "info" },
+		approved: { label: "Approved", tone: "ok" },
+		rejected: { label: "Rejected", tone: "bad" },
+		replaced: { label: "Replaced", tone: "spent" },
+	},
+	product: {
+		draft: { label: "Draft", tone: "mute" },
+		active: { label: "Active", tone: "ok" },
+		inactive: { label: "Inactive", tone: "mute" },
+		discontinued: { label: "Discontinued", tone: "spent" },
+		archived: { label: "Archived", tone: "spent" },
+	},
+	priceSheet: {
+		draft: { label: "Draft", tone: "mute" },
+		published: { label: "Published", tone: "ok" },
+		superseded: { label: "Superseded", tone: "spent" },
+		discarded: { label: "Discarded", tone: "spent" },
+	} satisfies Looks<PriceSheetVersionsStatus>,
+	file: {
+		uploaded: { label: "Uploaded", tone: "info" },
+		processing: { label: "Processing", tone: "info" },
+		ready: { label: "Ready", tone: "ok" },
+		failed: { label: "Failed", tone: "bad" },
+	} satisfies Looks<FileStatus>,
+	message: {
+		waiting: { label: "Waiting", tone: "info" },
+		sent: { label: "Sent", tone: "info" },
+		delivered: { label: "Delivered", tone: "ok" },
+		failed: { label: "Failed", tone: "bad" },
+		unknown: { label: "Unknown", tone: "warn" },
+	} satisfies Looks<MessageStatus>,
+} satisfies Record<string, Record<string, StatusLook>>;

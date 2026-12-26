@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 /* Dark mode follows a .dark class on <html> (set by next-themes) */
 @custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)));
@@ -10,6 +12,7 @@
 	--canvas: #f5f8f8;
 	--board: #ffffff;
 	--sunk: #eff3f4;
+	--raised: #ffffff;
 	--folder: #eef3f3;
 	--ink: #0f1b24;
 	--ink-2: #44505b;
@@ -25,10 +28,12 @@
 	--on-lagoon: #ffffff;
 
 	/* Navigation */
+	/* Brand: the background behind the logo, and the name beside it */
+	--brand: #343330;
 	--side-bg: #ffffff;
 	--side-ink: #0f1b24;
 	--side-ink-2: #5b6670;
-	--side-active: #e6f4f2;
+	--side-active: #f8ede6;
 	--side-line: #e6ecee;
 
 	/* Status: text/dot + soft ground */
@@ -43,26 +48,41 @@
 	--mute: #64707b;
 	--mute-soft: #eff3f4;
 
-	/* Category tints: ground + icon */
+	/* Category tints: ground (icon colours are below) */
 	--tint-sky: #e7f1fd;
-	--icon-sky: #2563eb;
 	--tint-mint: #e3f6ee;
-	--icon-mint: #059669;
 	--tint-lilac: #efebfd;
-	--icon-lilac: #7c3aed;
 	--tint-butter: #fdf5dc;
-	--icon-butter: #a16207;
 	--tint-slate: #e9eef4;
-	--icon-slate: #475569;
 	--tint-blush: #fdecf1;
-	--icon-blush: #db2777;
 
 	/* Shadows */
 	--shadow-card: 0 1px 2px rgb(15 27 36 / 0.04), 0 0 0 1px rgb(15 27 36 / 0.05);
 	--shadow-1: 0 2px 6px rgb(15 27 36 / 0.06);
 	--shadow-2: 0 16px 40px rgb(15 27 36 / 0.12), 0 2px 8px rgb(15 27 36 / 0.06);
+}
 
-	/* shadcn/ui variable names, mapped to the tokens above */
+/* Icon colours. Charts with .light-chart keep these in dark mode too */
+:root,
+.light,
+.light-chart {
+	--icon-sky: #2563eb;
+	--icon-mint: #059669;
+	--icon-lilac: #7c3aed;
+	--icon-butter: #a16207;
+	--icon-slate: #475569;
+	--icon-blush: #db2777;
+}
+
+.light-chart {
+	--chart-base: #ffffff;
+	--chart-ink: #0f1b24;
+}
+
+/* shadcn/ui variable names, mapped to the tokens above */
+:root,
+.light,
+.dark {
 	--background: var(--canvas);
 	--foreground: var(--ink);
 	--card: var(--board);
@@ -97,6 +117,7 @@
 	--canvas: #0c1013;
 	--board: #141a1f;
 	--sunk: #1b2228;
+	--raised: #27313a;
 	--folder: #1b2228;
 	--ink: #f2f6f7;
 	--ink-2: #bac4ca;
@@ -110,10 +131,11 @@
 	--lagoon-ink: #f2c6ae;
 	--on-lagoon: #2a1409;
 
+	--brand: #e5d7c5;
 	--side-bg: #0f1418;
 	--side-ink: #f2f6f7;
 	--side-ink-2: #8d99a1;
-	--side-active: #0f2e2c;
+	--side-active: #33241e;
 	--side-line: #1e262c;
 
 	--ok: #62c454;
@@ -153,6 +175,7 @@
 	--color-canvas: var(--canvas);
 	--color-board: var(--board);
 	--color-sunk: var(--sunk);
+	--color-raised: var(--raised);
 	--color-folder: var(--folder);
 	--color-ink: var(--ink);
 	--color-ink-2: var(--ink-2);
@@ -166,6 +189,7 @@
 	--color-lagoon-ink: var(--lagoon-ink);
 	--color-on-lagoon: var(--on-lagoon);
 
+	--color-brand: var(--brand);
 	--color-side-bg: var(--side-bg);
 	--color-side-ink: var(--side-ink);
 	--color-side-ink-2: var(--side-ink-2);
@@ -277,12 +301,76 @@
 	--breakpoint-tablet: 768px;
 	--breakpoint-desktop: 1100px;
 	--breakpoint-wide: 1440px;
+
+	--animate-pop: pop 180ms ease-out;
+	--animate-shake: shake 300ms ease-out;
+	--animate-caret: caret 1s linear infinite;
+	--animate-icon-in: icon-in 300ms cubic-bezier(0.34, 1.4, 0.64, 1) 200ms both;
+	--animate-draw: draw 350ms ease-out 300ms backwards;
+
+	@keyframes icon-in {
+		from {
+			transform: scale(0.4);
+			opacity: 0;
+		}
+		to {
+			transform: scale(1);
+			opacity: 1;
+		}
+	}
+
+	@keyframes draw {
+		from {
+			clip-path: var(--draw-from, inset(29% 29% 71% 29%)) view-box;
+		}
+		to {
+			clip-path: inset(29%) view-box;
+		}
+	}
+
+	@keyframes pop {
+		0% {
+			transform: scale(0.5);
+			opacity: 0;
+		}
+		60% {
+			transform: scale(1.15);
+			opacity: 1;
+		}
+		100% {
+			transform: scale(1);
+		}
+	}
+
+	@keyframes shake {
+		20%,
+		60% {
+			transform: translateX(-5px);
+		}
+		40%,
+		80% {
+			transform: translateX(5px);
+		}
+	}
+
+	@keyframes caret {
+		0%,
+		50% {
+			opacity: 1;
+		}
+		60%,
+		90% {
+			opacity: 0;
+		}
+	}
 }
 
 /* Base */
 @layer base {
 	* {
 		border-color: var(--line);
+		scrollbar-width: thin;
+		scrollbar-color: var(--line-strong) transparent;
 	}
 	html {
 		color-scheme: light;

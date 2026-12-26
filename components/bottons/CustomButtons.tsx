@@ -1,10 +1,8 @@
-import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
-import { Loader2 } from "lucide-react";
+import { cva } from "class-variance-authority";
+import { Spinner } from "@/components/ui/spinner";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-/** Maple House looks. Add a variant or size = add one line. */
 const buttonVariants = cva(
 	"cursor-pointer rounded-control font-semibold duration-150 ease-out aria-busy:cursor-progress",
 	{
@@ -32,10 +30,7 @@ const buttonVariants = cva(
 				true: "w-full",
 			},
 		},
-		compoundVariants: [
-			// a link sits inline in text, so it drops the button's height and padding
-			{ variant: "link", className: "h-auto px-0" },
-		],
+		compoundVariants: [{ variant: "link", className: "h-auto px-0" }],
 		defaultVariants: {
 			variant: "primary",
 			size: "md",
@@ -43,12 +38,7 @@ const buttonVariants = cva(
 	},
 );
 
-type ButtonProps = Omit<React.ComponentProps<typeof ShadcnButton>, "variant" | "size"> &
-	VariantProps<typeof buttonVariants> & {
-		loading?: boolean;
-	};
-
-function Button({
+const Button = ({
 	variant,
 	size,
 	fullWidth,
@@ -58,7 +48,7 @@ function Button({
 	className,
 	children,
 	...props
-}: ButtonProps) {
+}: ButtonProps) => {
 	return (
 		<ShadcnButton
 			variant={null}
@@ -73,12 +63,12 @@ function Button({
 			{asChild ?
 				children
 			:	<>
-					{loading && <Loader2 className="animate-spin" aria-hidden="true" />}
-					{children}
+					{loading && <Spinner aria-hidden="true" />}
+					{!(loading && size?.startsWith("icon")) && children}
 				</>
 			}
 		</ShadcnButton>
 	);
-}
+};
 
-export { Button, buttonVariants, type ButtonProps };
+export { Button, buttonVariants };
