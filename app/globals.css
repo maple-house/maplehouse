@@ -374,6 +374,10 @@
 	}
 	html {
 		color-scheme: light;
+		scrollbar-gutter: stable;
+	}
+	body[data-scroll-locked] {
+		margin-right: 0 !important;
 	}
 	html.dark {
 		color-scheme: dark;
