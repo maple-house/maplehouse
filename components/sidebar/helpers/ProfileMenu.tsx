@@ -4,11 +4,13 @@ import UserAvatar from "@/components/avatar/UserAvatar";
 import Menu from "@/components/menu/Menu";
 import { SidebarMenuButton, useSidebar } from "@/components/ui/sidebar";
 import { ACCOUNT_MENU } from "@/constants/SIDEBAR";
-import { ChevronsUpDown } from "lucide-react";
+import { useSignOut } from "@/hooks/useSignOut";
+import { ChevronsUpDown, LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 const ProfileMenu = ({ user, area }: ProfileMenuProps) => {
 	const router = useRouter();
+	const signOut = useSignOut();
 	const { isMobile, setOpenMobile } = useSidebar();
 
 	return (
@@ -31,14 +33,17 @@ const ProfileMenu = ({ user, area }: ProfileMenuProps) => {
 					<ChevronsUpDown className="text-side-ink-2" aria-hidden="true" />
 				</SidebarMenuButton>
 			}
-			items={ACCOUNT_MENU[area].map(({ label, icon: Icon, href }) => ({
-				label,
-				icon: <Icon />,
-				onSelect: () => {
-					setOpenMobile(false);
-					router.push(href);
-				},
-			}))}
+			items={[
+				...ACCOUNT_MENU[area].map(({ label, icon: Icon, href }) => ({
+					label,
+					icon: <Icon />,
+					onSelect: () => {
+						setOpenMobile(false);
+						router.push(href);
+					},
+				})),
+				{ label: "Log out", icon: <LogOut />, onSelect: signOut },
+			]}
 		/>
 	);
 };

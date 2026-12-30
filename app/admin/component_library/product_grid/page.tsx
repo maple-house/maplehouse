@@ -8,8 +8,7 @@ import { Catalogue } from "./examples";
 
 export const metadata: Metadata = { title: "Product grid · Component library" };
 
-type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
-
+type Props = { searchParams: Promise<SearchParams> };
 const Products = async ({ searchParams }: Props) => {
 	return <Catalogue {...findProducts(readTableQuery(await searchParams), 48)} />;
 };

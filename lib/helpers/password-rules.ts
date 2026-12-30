@@ -1,5 +1,3 @@
-export type PasswordRule = { label: string; pattern: string };
-
 /** Plain data (no functions), so server pages can pass it and the server can validate with it. */
 export const defaultPasswordRules: PasswordRule[] = [
 	{ label: "At least 1 uppercase letter", pattern: "[A-Z]" },

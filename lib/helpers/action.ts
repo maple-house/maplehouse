@@ -1,11 +1,10 @@
 import { z } from "zod";
 import { db } from "../db/postgres";
-import { currentAccount, CurrentAccount } from "../viewer";
+import { currentAccount } from "../viewer";
 import { AppError, toAppError } from "../errors";
 import { logger } from "../logger";
 import { sql } from "drizzle-orm";
 
-type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type Access = "admin" | "partner" | "any" | "public";
 
 type ActionOptions<S extends z.ZodType, A extends Access, T> = {
@@ -17,6 +16,8 @@ type ActionOptions<S extends z.ZodType, A extends Access, T> = {
 	input: unknown;
 	// The admin's reason, saved in history
 	reason?: (data: z.output<S>) => string;
+	// Slow calls to other services. Runs before the transaction, so no database connection waits on them
+	before?: (data: z.output<S>) => Promise<void>;
 	// One transaction: any error undoes everything. Do not call redirect() in here
 	run: (context: {
 		data: z.output<S>;
@@ -50,6 +51,7 @@ export const action = async <S extends z.ZodType, A extends Access, T>({
 	schema,
 	input,
 	reason,
+	before,
 	run,
 }: ActionOptions<S, A, T>): Promise<ActionResult<T>> => {
 	const start = performance.now();
@@ -60,6 +62,7 @@ export const action = async <S extends z.ZodType, A extends Access, T>({
 		const account = await authorize(access);
 		accountId = account?.id;
 		const data = validate(schema, input);
+		await before?.(data);
 
 		const result = await db.transaction(async (tx) => {
 			// The database rules and history read these

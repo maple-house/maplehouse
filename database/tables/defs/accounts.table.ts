@@ -10,6 +10,7 @@ import {
 	varchar,
 } from "drizzle-orm/pg-core";
 import { notBlank, timestamps, trimmed } from "../helpers";
+import { AccountRole } from "@/constants/DATABASE";
 
 const T = "accounts";
 
@@ -17,7 +18,7 @@ export const accounts = pgTable(
 	T,
 	{
 		id: uuid("id").primaryKey().defaultRandom(),
-		role: varchar("role", { length: 30 }).notNull(),
+		role: varchar("role", { length: 30 }).$type<AccountRole>().notNull(),
 		status: varchar("status", { length: 30 }).notNull().default("invited"),
 		firstName: varchar("first_name", { length: 100 }).notNull(),
 		lastName: varchar("last_name", { length: 100 }).notNull(),

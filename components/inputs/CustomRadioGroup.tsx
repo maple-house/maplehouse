@@ -49,7 +49,7 @@ const RadioGroup = ({
 						aria-invalid={bad}
 						className={cn(
 							"mt-[2.5px] cursor-pointer border-line-strong bg-board transition-colors duration-150 dark:bg-board [&_span>span]:bg-ink",
-							"data-[state=checked]:border-ink",
+							"data-[state=checked]:border-ink data-checked:bg-board dark:data-checked:bg-board",
 							"focus-visible:border-info focus-visible:ring-info/30 aria-invalid:not-focus-visible:ring-0 aria-invalid:aria-checked:border-bad",
 						)}
 					/>

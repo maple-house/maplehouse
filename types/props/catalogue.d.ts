@@ -2,7 +2,7 @@ type CatalogueViewer = { role: "admin" } | { role: "partner"; partnerId: string 
 
 type CataloguePageProps = {
 	params: Promise<{ slug?: string[] }>;
-	searchParams: Promise<Record<string, string | string[] | undefined>>;
+	searchParams: Promise<SearchParams>;
 };
 
 type CatalogueProps = CataloguePageProps & { area: SidebarArea };

@@ -1,27 +1,8 @@
-import AppShell from "@/components/sidebar/AppShell";
-import { cookies } from "next/headers";
-import { ReactNode, Suspense } from "react";
+import type { ReactNode } from "react";
+import PanelLayout from "@/components/sidebar/PanelLayout";
 
-const Shell = async ({ children }: { children: ReactNode }) => {
-	const open = (await cookies()).get("sidebar_state")?.value !== "false";
-
-	return (
-		<AppShell
-			area="partner"
-			user={{ name: "Sample Partner", email: "user@example.com" }}
-			defaultOpen={open}
-		>
-			{children}
-		</AppShell>
-	);
-};
-
-const Layout = ({ children }: { children: ReactNode }) => {
-	return (
-		<Suspense>
-			<Shell>{children}</Shell>
-		</Suspense>
-	);
-};
+const Layout = ({ children }: { children: ReactNode }) => (
+	<PanelLayout area="partner">{children}</PanelLayout>
+);
 
 export default Layout;

@@ -1,8 +1,6 @@
-type Params = Record<string, string | string[] | undefined>;
-
 export const EMPTY_QUERY: TableQuery = { search: "", sort: null, page: 1, filters: {} };
 
-export const readTableQuery = (params: Params): TableQuery => {
+export const readTableQuery = (params: SearchParams): TableQuery => {
 	const one = (key: string) => [params[key]].flat()[0] ?? "";
 	const sort = one("sort");
 	const page = Math.trunc(Number(one("page")));
@@ -42,7 +40,8 @@ export const readRange = (text = "") => {
 const inRange = (value: unknown, text: string) => {
 	if (value == null) return false;
 	const { from, to } = readRange(text);
-	if (typeof value !== "number") return (!from || String(value) >= from) && (!to || String(value) <= to);
+	if (typeof value !== "number")
+		return (!from || String(value) >= from) && (!to || String(value) <= to);
 	// Written so that an end that is not a number is ignored
 	return !(from && value < Number(from)) && !(to && value > Number(to));
 };

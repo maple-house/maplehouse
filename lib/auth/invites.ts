@@ -1,0 +1,54 @@
+import { Account, accounts, admins, NewAccount, partners } from "@/database";
+import { db } from "../db/postgres";
+import type { AccountRole } from "@/constants/DATABASE";
+import { hashToken, newToken } from "./secrets";
+import { redis } from "../db/redis";
+import { INVITE_SECONDS } from "@/constants/AUTH";
+import ROUTES from "@/constants/ROUTES";
+import { and, eq } from "drizzle-orm";
+
+const { APP_URL } = process.env;
+if (!APP_URL) throw new Error("APP_URL is not defined!");
+
+type Invite = { accountId: string; version: number };
+
+const ROLE_TABLE = { admin: admins, partner: partners } satisfies Record<AccountRole, unknown>;
+const keyOf = (token: string) => `link:${hashToken(token)}`;
+
+// No password here: the database starts every account as "invited"
+export const addInvitedAccount = async (
+	tx: Tx,
+	data: Pick<NewAccount, "role" | "firstName" | "lastName" | "email" | "mobile">,
+) => {
+	const [account] = await tx.insert(accounts).values(data).returning();
+	await tx.insert(ROLE_TABLE[account.role]).values({ id: account.id });
+	return account;
+};
+
+// APP_URL, not the request's Host header: a visitor can fake that one
+export const createInviteLink = async ({ id, sessionVersion }: Account) => {
+	const token = newToken();
+	const invite: Invite = { accountId: id, version: sessionVersion };
+	await redis.set(keyOf(token), JSON.stringify(invite), "EX", INVITE_SECONDS);
+	return `${APP_URL}${ROUTES.SET_PASSWORD}?token=${token}`;
+};
+
+// The database raises session_version when a password, email or status changes so a link works once, and using it ends every other link of that account
+export const findInvited = async (token: string, from: Pick<Tx, "select"> = db) => {
+	const saved = await redis.get(keyOf(token));
+	if (!saved) return null;
+
+	const { accountId, version }: Invite = JSON.parse(saved);
+	const [account] = await from
+		.select()
+		.from(accounts)
+		.where(
+			and(
+				eq(accounts.id, accountId),
+				eq(accounts.sessionVersion, version),
+				eq(accounts.status, "invited"),
+			),
+		);
+
+	return account ?? null;
+};

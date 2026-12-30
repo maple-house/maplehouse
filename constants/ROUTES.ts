@@ -1,7 +1,10 @@
 const ROUTES = {
 	HOME: "/",
+	LOGIN: "/login",
+	SET_PASSWORD: "/set-password",
 	COMPONENT_LIBRARY: "/admin/component_library",
 	ADMIN: {
+		DASHBOARD: "/admin/dashboard",
 		CATALOGUE: "/admin/catalogue",
 		STOCK_CHECKS: "/admin/stock-checks",
 		ORDERS: "/admin/orders",
@@ -19,6 +22,7 @@ const ROUTES = {
 		ADMINS: "/admin/settings/admins",
 	},
 	PARTNER: {
+		DASHBOARD: "/partners/dashboard",
 		CATALOGUE: "/partners/catalogue",
 		REQUIREMENTS: "/partners/requirements",
 		ORDERS: "/partners/orders",

@@ -10,10 +10,13 @@ declare global {
 		className?: string;
 	} & (
 		| {
+				type: "text" | "email";
+				autoComplete?: string;
+		  }
+		| {
 				type:
-					| "text"
-					| "email"
 					| "password"
+					| "new_password"
 					| "textarea"
 					| "mobile"
 					| "money"
@@ -29,6 +32,7 @@ declare global {
 		defaultValues: DefaultValues<In>;
 		action: (values: In) => Promise<ActionResult<Data>>;
 		submitLabel: string;
+		submitSize?: ButtonProps["size"];
 		successMessage: string;
 		onDone?: (data: Data) => void;
 		className?: string;

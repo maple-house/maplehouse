@@ -8,8 +8,7 @@ import { OrdersTable, PriceTable } from "./examples";
 
 export const metadata: Metadata = { title: "Table · Component library" };
 
-type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
-
+type Props = { searchParams: Promise<SearchParams> };
 const Orders = async ({ searchParams }: Props) => {
 	const { rows, total } = applyTableQuery(
 		ORDERS,
@@ -18,7 +17,9 @@ const Orders = async ({ searchParams }: Props) => {
 		["number", "partner", "customer"],
 		(row, id) =>
 			id === "payment" ?
-				row.paid === null ? "unpaid" : "paid"
+				row.paid === null ?
+					"unpaid"
+				:	"paid"
 			:	row[id as keyof DemoOrder],
 	);
 

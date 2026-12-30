@@ -1,0 +1,52 @@
+import { PASSWORD } from "@/constants/AUTH";
+import { redis } from "@/lib/db/redis";
+import { AppError } from "@/lib/errors";
+import { formatDateTime } from "@/lib/helpers/date";
+
+const TAKE = `
+local used = tonumber(redis.call('GET', KEYS[1]) or '0')
+if used >= tonumber(ARGV[1]) then return {used, redis.call('PTTL', KEYS[1])} end
+redis.call('SET', KEYS[1], used + 1, 'EX', ARGV[2])
+return {used + 1, 0}
+`;
+
+const after = (ms: number) => formatDateTime(new Date(Date.now() + ms));
+
+// `retryAt` is set when no tries are left
+export const takeTry = async (key: string, limit: number, seconds: number) => {
+	const [count, wait] = (await redis.eval(TAKE, 1, key, limit, seconds)) as [number, number];
+	return { count, retryAt: wait > 0 ? after(wait) : null };
+};
+
+const passwordKeys = (email: string, ip: string) => ({
+	here: `pass_wrong:${email}:${ip}`,
+	wait: `pass_wait:${email}:${ip}`,
+	everywhere: `pass_wrong:${email}`,
+});
+
+const tooMany = (retryAt: string) =>
+	new AppError("too_many", `Too many wrong tries. Try again after ${retryAt}.`);
+
+// Counted before the password is checked. A correct password clears the count again
+export const takePasswordTry = async (email: string, ip: string) => {
+	const keys = passwordKeys(email, ip);
+	const wait = await redis.pttl(keys.wait);
+	if (wait > 0) throw tooMany(after(wait));
+
+	const here = await takeTry(keys.here, PASSWORD.TRIES, PASSWORD.TRIES_SECONDS);
+	if (here.retryAt) throw tooMany(here.retryAt);
+	const everywhere = await takeTry(keys.everywhere, PASSWORD.EMAIL_TRIES, PASSWORD.EMAIL_SECONDS);
+	if (everywhere.retryAt) throw tooMany(everywhere.retryAt);
+
+	return here.count;
+};
+
+export const slowNextPassword = async (email: string, ip: string, count: number) => {
+	if (count < PASSWORD.FREE_TRIES) return;
+	const seconds =
+		PASSWORD.FIRST_WAIT_SECONDS * PASSWORD.WAIT_GROWTH ** (count - PASSWORD.FREE_TRIES);
+	await redis.set(passwordKeys(email, ip).wait, 1, "EX", Math.round(seconds));
+};
+
+export const clearPasswordTries = (email: string, ip: string) =>
+	redis.del(Object.values(passwordKeys(email, ip)));

@@ -2,7 +2,7 @@
 
 import { ReactNode } from "react";
 import { useForm, type FieldPath, type FieldValues } from "react-hook-form";
-import { PasswordInput } from "../inputs/PasswordInput";
+import { PasswordInput, PasswordStrengthInput } from "../inputs/PasswordInput";
 import { Input, Textarea } from "../inputs/CustomInput";
 import { MobileInput } from "../inputs/MobileInput";
 import { DecimalInput } from "../inputs/DecimalInput";
@@ -24,6 +24,8 @@ const control = <T extends FieldValues>(
 	switch (field.type) {
 		case "password":
 			return <PasswordInput {...props} />;
+		case "new_password":
+			return <PasswordStrengthInput {...props} />;
 		case "textarea":
 			return <Textarea {...props} />;
 		case "mobile":
@@ -39,7 +41,7 @@ const control = <T extends FieldValues>(
 		case "search":
 			return <SearchSelect options={field.options} {...props} />;
 		default:
-			return <Input type={field.type} {...props} />;
+			return <Input type={field.type} autoComplete={field.autoComplete} {...props} />;
 	}
 };
 
@@ -49,6 +51,7 @@ const AutoForm = <In extends FieldValues, Data>({
 	defaultValues,
 	action,
 	submitLabel,
+	submitSize,
 	successMessage,
 	onDone,
 	className,
@@ -93,7 +96,7 @@ const AutoForm = <In extends FieldValues, Data>({
 						{(slot) => control(field, slot)}
 					</FormField>
 				))}
-				<Button type="submit" loading={form.formState.isSubmitting}>
+				<Button type="submit" size={submitSize} loading={form.formState.isSubmitting}>
 					{submitLabel}
 				</Button>
 			</FieldGroup>

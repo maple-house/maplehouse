@@ -1,18 +1,26 @@
-type SidebarArea = "admin" | "partner";
+import { ReactNode } from "react";
 
-type SidebarItem = { label: string; icon: import("lucide-react").LucideIcon; href: string };
+declare global {
+	type SidebarArea = "admin" | "partner";
 
-type SidebarSection = { label?: string; items: SidebarItem[] };
+	type SidebarItem = { label: string; icon: import("lucide-react").LucideIcon; href: string };
 
-type SidebarUser = { name: string; email: string };
+	type SidebarSection = { label?: string; items: SidebarItem[] };
 
-type AppShellProps = {
-	area: SidebarArea;
-	user: SidebarUser;
-	defaultOpen?: boolean;
-	children: React.ReactNode;
-};
+	type SidebarUser = { name: string; email: string };
 
-type NavItemProps = { item: SidebarItem; active: boolean };
+	type AppShellProps = {
+		area: SidebarArea;
+		user: SidebarUser;
+		defaultOpen?: boolean;
+		children: React.ReactNode;
+	};
 
-type ProfileMenuProps = { user: SidebarUser; area: SidebarArea };
+	type PanelLayoutProps = { area: SidebarArea; children: ReactNode };
+
+	type NavItemProps = { item: SidebarItem; active: boolean };
+
+	type ProfileMenuProps = { user: SidebarUser; area: SidebarArea };
+}
+
+export {};

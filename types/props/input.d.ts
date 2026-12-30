@@ -10,7 +10,6 @@ import type {
 	textareaVariants,
 	inputGroupVariants,
 } from "@/components/inputs/CustomInput";
-import type { PasswordRule } from "@/lib/helpers/password-rules";
 import type { SelectTrigger } from "@/components/ui/select";
 import type { Checkbox as ShadcnCheckbox } from "@/components/ui/checkbox";
 import type { RadioGroup as ShadcnRadioGroup } from "@/components/ui/radio-group";

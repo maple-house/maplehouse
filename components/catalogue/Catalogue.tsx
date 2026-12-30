@@ -8,7 +8,7 @@ import { GridSkeleton } from "@/components/skeleton/Skeletons";
 import { CATALOGUE_MENU, catalogueHref } from "@/constants/CATALOGUE_MENU";
 import { findCatalogueProducts } from "@/lib/db/catalogue-products";
 import { readTableQuery } from "@/lib/helpers/table-query";
-import { currentPartnerId } from "@/lib/viewer";
+import { requireRole } from "@/lib/viewer";
 
 const Products = async ({ area, params, searchParams }: CatalogueProps) => {
 	const [{ slug = [] }, search] = await Promise.all([params, searchParams]);
@@ -16,16 +16,15 @@ const Products = async ({ area, params, searchParams }: CatalogueProps) => {
 	// shortcut: products are not linked to subcategories yet, so those links are "not found"
 	if (slug.length > 1 || (slug.length === 1 && !category)) notFound();
 
-	const partnerId = area === "partner" ? await currentPartnerId() : null;
-	const viewer: CatalogueViewer | null =
-		area === "admin" ? { role: "admin" }
-		: partnerId ? { role: "partner", partnerId }
-		: null;
+	const { id } = await requireRole(area);
+	const viewer: CatalogueViewer =
+		area === "admin" ? { role: "admin" } : { role: "partner", partnerId: id };
 
-	const { products, total } =
-		viewer ?
-			await findCatalogueProducts(viewer, readTableQuery(search).page, category?.label)
-		:	{ products: [], total: 0 };
+	const { products, total } = await findCatalogueProducts(
+		viewer,
+		readTableQuery(search).page,
+		category?.label,
+	);
 
 	return (
 		<>

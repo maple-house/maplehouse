@@ -1,3 +1,7 @@
+// Account roles
+export const ACCOUNT_ROLES = ["admin", "partner"] as const;
+export type AccountRole = (typeof ACCOUNT_ROLES)[number];
+
 // Files table status column values
 export const FILE_STATUSES = ["uploaded", "processing", "ready", "failed"] as const;
 export type FileStatus = (typeof FILE_STATUSES)[number];
