@@ -2,7 +2,7 @@ const ROUTES = {
 	HOME: "/",
 	LOGIN: "/login",
 	SET_PASSWORD: "/set-password",
-	COMPONENT_LIBRARY: "/admin/component_library",
+	COMPONENT_LIBRARY: "/admin/component-library",
 	ADMIN: {
 		DASHBOARD: "/admin/dashboard",
 		CATALOGUE: "/admin/catalogue",

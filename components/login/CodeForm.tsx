@@ -5,7 +5,7 @@ import { useSignOut } from "@/hooks/useSignOut";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Button } from "../bottons/CustomButtons";
+import { Button } from "../buttons/CustomButtons";
 import LoginCard from "./helpers/LoginCard";
 import { CODE, SUPPORT_EMAIL } from "@/constants/AUTH";
 import { OtpInput } from "../inputs/CodeInput";

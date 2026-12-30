@@ -1,1 +1,1 @@
-export * from "./defs/catalogue.views";
+export * from "./defs/catalogue.view";

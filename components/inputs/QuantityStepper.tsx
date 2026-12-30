@@ -2,7 +2,7 @@
 
 import { Minus, Plus } from "lucide-react";
 import { NumericFormat } from "react-number-format";
-import { Button } from "@/components/bottons/CustomButtons";
+import { Button } from "@/components/buttons/CustomButtons";
 import { Input } from "@/components/inputs/CustomInput";
 import { cn } from "@/lib/utils";
 

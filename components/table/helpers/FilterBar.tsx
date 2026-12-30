@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, ListFilter } from "lucide-react";
-import { Button } from "@/components/bottons/CustomButtons";
+import { Button } from "@/components/buttons/CustomButtons";
 import { MultiSelect } from "@/components/inputs/MultiSelect";
 import { SegmentedControl } from "@/components/inputs/SegmentedControl";
 import RangeFilter from "@/components/table/helpers/RangeFilter";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/bottons/CustomButtons";
+import { Button } from "@/components/buttons/CustomButtons";
 import {
 	Dialog,
 	DialogClose,

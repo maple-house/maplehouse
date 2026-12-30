@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "@/components/bottons/CustomButtons";
+import { Button } from "@/components/buttons/CustomButtons";
 import { DateField } from "@/components/inputs/DatePicker";
 import { formatMonth, todayInIndia } from "@/lib/helpers/date";
 import { cn } from "@/lib/utils";

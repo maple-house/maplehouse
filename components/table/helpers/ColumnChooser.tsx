@@ -1,7 +1,7 @@
 "use client";
 
 import { Columns3, Pin } from "lucide-react";
-import { Button } from "@/components/bottons/CustomButtons";
+import { Button } from "@/components/buttons/CustomButtons";
 import { Checkbox } from "@/components/inputs/CustomCheckbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";

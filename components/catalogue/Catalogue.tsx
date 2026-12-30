@@ -1,14 +1,14 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { PackageSearch } from "lucide-react";
-import EmptyState from "@/components/empty_state/EmptyState";
-import { gridClass } from "@/components/product_grid/helpers/gridClass";
+import EmptyState from "@/components/empty-state/EmptyState";
+import { gridClass } from "@/components/product-grid/helpers/gridClass";
 import CatalogueGrid from "@/components/catalogue/helpers/CatalogueGrid";
 import { GridSkeleton } from "@/components/skeleton/Skeletons";
 import { CATALOGUE_MENU, catalogueHref } from "@/constants/CATALOGUE_MENU";
-import { findCatalogueProducts } from "@/lib/db/catalogue-products";
+import { findCatalogueProducts } from "@/lib/queries/catalogue";
 import { readTableQuery } from "@/lib/helpers/table-query";
-import { requireRole } from "@/lib/viewer";
+import { requireRole } from "@/lib/auth/viewer";
 
 const Products = async ({ area, params, searchParams }: CatalogueProps) => {
 	const [{ slug = [] }, search] = await Promise.all([params, searchParams]);

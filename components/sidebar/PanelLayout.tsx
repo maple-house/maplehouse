@@ -1,4 +1,4 @@
-import { requireRole } from "@/lib/viewer";
+import { requireRole } from "@/lib/auth/viewer";
 import { cookies } from "next/headers";
 import AppShell from "./AppShell";
 import { Suspense } from "react";

@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Archive, ArrowDown, ArrowUp, ArrowUpDown, SearchX, Trash2 } from "lucide-react";
-import { Button } from "@/components/bottons/CustomButtons";
+import { Button } from "@/components/buttons/CustomButtons";
 import ConfirmDialog from "@/components/dialog/ConfirmDialog";
-import EmptyState from "@/components/empty_state/EmptyState";
+import EmptyState from "@/components/empty-state/EmptyState";
 import { Checkbox } from "@/components/inputs/CustomCheckbox";
 import { SearchBox } from "@/components/inputs/SearchBox";
 import Menu from "@/components/menu/Menu";

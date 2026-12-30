@@ -1,6 +1,6 @@
 "use client";
 
-import ProductGrid from "@/components/product_grid/ProductGrid";
+import ProductGrid from "@/components/product-grid/ProductGrid";
 import { useTableQuery } from "@/hooks/table/useTableQuery";
 
 // Keeps the page number in the URL

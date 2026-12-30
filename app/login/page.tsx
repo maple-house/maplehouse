@@ -2,7 +2,7 @@ import CodeForm from "@/components/login/CodeForm";
 import LoginForm from "@/components/login/LoginForm";
 import LoginShell from "@/components/login/LoginShell";
 import { START_PAGE } from "@/constants/AUTH";
-import { currentAccount, pendingAccount } from "@/lib/viewer";
+import { currentAccount, pendingAccount } from "@/lib/auth/viewer";
 import { Metadata } from "next";
 import { redirect } from "next/navigation";
 

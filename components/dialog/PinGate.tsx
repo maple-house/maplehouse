@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Lock } from "lucide-react";
-import { Button } from "@/components/bottons/CustomButtons";
+import { Button } from "@/components/buttons/CustomButtons";
 import { PinInput } from "@/components/inputs/CodeInput";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useReturnFocus } from "@/hooks/useReturnFocus";
@@ -83,7 +83,9 @@ const PinGate = ({
 						disabled={locked}
 						className="mx-auto"
 						readOnly={busy}
-						onChange={(next) => set(next ? { pin: next, status: "idle" } : { pin: next })}
+						onChange={(next) =>
+							set(next ? { pin: next, status: "idle" } : { pin: next })
+						}
 						onComplete={verify}
 					/>
 				</div>

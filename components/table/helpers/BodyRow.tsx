@@ -2,7 +2,7 @@
 
 import { memo } from "react";
 import { ChevronRight, EllipsisVertical } from "lucide-react";
-import { Button } from "@/components/bottons/CustomButtons";
+import { Button } from "@/components/buttons/CustomButtons";
 import { Checkbox } from "@/components/inputs/CustomCheckbox";
 import Menu from "@/components/menu/Menu";
 import { menuEdge, pinnedEdge, readCell, stickyCell } from "@/components/table/helpers/cells";

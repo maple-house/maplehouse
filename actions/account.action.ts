@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { addInvitedAccount, createInviteLink } from "@/lib/auth/invites";
-import { action } from "@/lib/helpers/action";
+import { action } from "@/lib/action";
 import { sendInvite } from "@/lib/mail";
 import { newAccountSchema } from "@/lib/schemas/account.schema";
 import { accounts } from "@/database";

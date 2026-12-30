@@ -16,11 +16,11 @@ import { endSession, startSession } from "@/lib/auth/session";
 import { clearPasswordTries, slowNextPassword, takePasswordTry } from "@/lib/auth/guards/tries";
 import { currentVisitor } from "@/lib/auth/guards/visitor";
 import { AppError } from "@/lib/errors";
-import { action } from "@/lib/helpers/action";
+import { action } from "@/lib/action";
 import { formatDateTime } from "@/lib/helpers/date";
 import { sendLoginWarning } from "@/lib/mail";
 import { codeSchema, setPasswordSchema, signInSchema } from "@/lib/schemas/auth.schema";
-import { pendingAccount } from "@/lib/viewer";
+import { pendingAccount } from "@/lib/auth/viewer";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 

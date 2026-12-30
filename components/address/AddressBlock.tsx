@@ -1,4 +1,4 @@
-import CopyButton from "@/components/bottons/CopyButton";
+import CopyButton from "@/components/buttons/CopyButton";
 import { cn } from "@/lib/utils";
 
 const AddressBlock = ({

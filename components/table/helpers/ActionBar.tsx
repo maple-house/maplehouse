@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { Button } from "@/components/bottons/CustomButtons";
+import { Button } from "@/components/buttons/CustomButtons";
 import { cn } from "@/lib/utils";
 
 const ActionBar = ({ text, count, tone, onClear, children }: ActionBarProps) => {

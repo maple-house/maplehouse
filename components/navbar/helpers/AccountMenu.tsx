@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { ClipboardList, LayoutDashboard, Settings, UserRound } from "lucide-react";
-import { Button } from "@/components/bottons/CustomButtons";
+import { Button } from "@/components/buttons/CustomButtons";
 import Menu from "@/components/menu/Menu";
 import ROUTES from "@/constants/ROUTES";
 
@@ -25,14 +25,24 @@ const AccountMenu = ({ area }: NavbarProps) => {
 			}
 			items={
 				area === "admin" ?
-					[{ label: "Admin Panel", icon: <LayoutDashboard />, onSelect: go(ROUTES.ADMIN.ORDERS) }]
+					[
+						{
+							label: "Admin Panel",
+							icon: <LayoutDashboard />,
+							onSelect: go(ROUTES.ADMIN.ORDERS),
+						},
+					]
 				:	[
 						{
 							label: "Requirement List",
 							icon: <ClipboardList />,
 							onSelect: go(ROUTES.PARTNER.REQUIREMENTS),
 						},
-						{ label: "My Account", icon: <UserRound />, onSelect: go(ROUTES.PARTNER.ORDERS) },
+						{
+							label: "My Account",
+							icon: <UserRound />,
+							onSelect: go(ROUTES.PARTNER.ORDERS),
+						},
 					]
 			}
 		/>

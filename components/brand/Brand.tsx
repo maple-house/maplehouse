@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { DarkLogoOutline, LightLogoOutline } from "@/constants/ASSESTS";
+import { DarkLogoOutline, LightLogoOutline } from "@/constants/ASSETS";
 import { cn } from "@/lib/utils";
 
 // The dark logo on the light theme and the light logo on the dark theme, for contrast

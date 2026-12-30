@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useFormState, type FieldValues } from "react-hook-form";
-import { Button } from "@/components/bottons/CustomButtons";
+import { Button } from "@/components/buttons/CustomButtons";
 import {
 	Dialog,
 	DialogClose,

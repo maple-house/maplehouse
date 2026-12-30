@@ -14,7 +14,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { FieldGroup } from "../ui/field";
 import { FormField } from "../inputs/FormField";
-import { Button } from "../bottons/CustomButtons";
+import { Button } from "../buttons/CustomButtons";
 
 const control = <T extends FieldValues>(
 	field: AutoField<T>,

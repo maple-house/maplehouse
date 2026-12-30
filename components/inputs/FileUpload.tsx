@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import Image from "next/image";
 import { useDropzone } from "react-dropzone";
 import { FileText, RotateCw, Upload, X } from "lucide-react";
-import { Button } from "@/components/bottons/CustomButtons";
+import { Button } from "@/components/buttons/CustomButtons";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 

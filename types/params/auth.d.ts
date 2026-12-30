@@ -1,5 +1,5 @@
 import { currentVisitor } from "@/lib/auth/guards/visitor";
-import { currentAccount } from "@/lib/viewer";
+import { currentAccount } from "@/lib/auth/viewer";
 
 declare global {
 	// "code": password accepted, email code still missing

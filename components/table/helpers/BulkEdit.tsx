@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Pencil } from "lucide-react";
-import { Button } from "@/components/bottons/CustomButtons";
+import { Button } from "@/components/buttons/CustomButtons";
 import { Input } from "@/components/inputs/CustomInput";
 import { Select } from "@/components/inputs/CustomSelect";
 import { DecimalInput } from "@/components/inputs/DecimalInput";
