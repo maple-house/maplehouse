@@ -31,8 +31,9 @@ BEGIN
     IF from_app() AND NOT is_admin() THEN
         IF actor() IS NULL THEN
             -- Flows with no session: accepting an invite, resets, login lockout.
+            -- Setting the invite's password may turn the account on. accounts_check1 and partner_has_sheet still apply.
             IF NOT ch <@ ARRAY['password_hash', 'email_verified_at', 'mobile_verified_at', 'status', 'login_locked_until', 'session_version']
-               OR (NEW.status <> OLD.status AND NOT (OLD.role = 'admin' AND OLD.status = 'invited' AND NEW.status = 'active')) THEN
+               OR (NEW.status <> OLD.status AND NOT (OLD.status = 'invited' AND NEW.status = 'active' AND 'password_hash' = ANY (ch))) THEN
                 PERFORM fail('not_allowed', 'This account change needs a signed-in user');
             END IF;
         ELSIF actor() = NEW.id AND OLD.status = 'active' THEN

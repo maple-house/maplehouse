@@ -82,7 +82,7 @@ const AutoForm = <In extends FieldValues, Data>({
 	});
 
 	return (
-		<form noValidate onSubmit={save} className={className}>
+		<form method="post" noValidate onSubmit={save} className={className}>
 			<FieldGroup>
 				{fields.map((field) => (
 					<FormField

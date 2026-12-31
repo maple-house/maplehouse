@@ -19,11 +19,7 @@ type ActionOptions<S extends z.ZodType, A extends Access, T> = {
 	// Slow calls to other services. Runs before the transaction, so no database connection waits on them
 	before?: (data: z.output<S>) => Promise<void>;
 	// One transaction: any error undoes everything. Do not call redirect() in here
-	run: (context: {
-		data: z.output<S>;
-		account: A extends "public" ? null : CurrentAccount;
-		tx: Tx;
-	}) => Promise<T>;
+	run: (context: ActionContext<S, A extends "public" ? null : CurrentAccount>) => Promise<T>;
 };
 
 const authorize = async (access: Access) => {

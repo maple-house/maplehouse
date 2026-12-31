@@ -3,6 +3,7 @@ import { createTransport } from "nodemailer";
 import { logger } from "../logger";
 import { CODE, SUPPORT_EMAIL, INVITE_SECONDS } from "@/constants/AUTH";
 import { formatDateTime } from "../helpers/date";
+import { Account } from "@/database";
 
 const { SMTP_HOST, SMTP_USER, SMTP_PASS, NODE_ENV } = process.env;
 if (!SMTP_HOST && NODE_ENV === "production") throw new Error("SMTP_HOST is not defined!");
@@ -101,3 +102,24 @@ export const sendInvite = (to: Invited, link: string) => send(inviteMail(to, lin
 
 // For scripts: there is no reply to wait for, and a failed mail must be seen
 export const sendInviteNow = (to: Invited, link: string) => deliver(inviteMail(to, link));
+
+export const sendPasswordSet = (
+	admins: string[],
+	{
+		firstName,
+		lastName,
+		email,
+		role,
+	}: Pick<Account, "firstName" | "lastName" | "email" | "role">,
+	missing: string[],
+) =>
+	send({
+		to: admins.join(", "),
+		subject: `${firstName} ${lastName} ${missing.length ? "is waiting to be turned on" : "is now active"}`,
+		lines: [
+			`${firstName} ${lastName} (${role}, ${email}) has set a password.`,
+			missing.length ?
+				`The account is not active yet. It still needs ${missing.join(" and ")}.`
+			:	"The account is active and can log in.",
+		],
+	});

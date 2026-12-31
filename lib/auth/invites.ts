@@ -1,11 +1,19 @@
-import { Account, accounts, admins, NewAccount, partners } from "@/database";
+import {
+	Account,
+	accounts,
+	admins,
+	NewAccount,
+	partners,
+	priceSheetAssignments,
+	priceSheets,
+} from "@/database";
 import { db } from "../db/postgres";
 import type { AccountRole } from "@/constants/DATABASE";
 import { hashToken, newToken } from "./secrets";
 import { redis } from "../db/redis";
 import { INVITE_SECONDS } from "@/constants/AUTH";
 import ROUTES from "@/constants/ROUTES";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 
 const { APP_URL } = process.env;
 if (!APP_URL) throw new Error("APP_URL is not defined!");
@@ -51,4 +59,28 @@ export const findInvited = async (token: string, from: Pick<Tx, "select"> = db) 
 		);
 
 	return account ?? null;
+};
+
+// What a partner still needs before the database lets the account be active (accounts_check1, partner_has_sheet)
+export const missingToActivate = async (tx: Tx, { id, role, mobileVerifiedAt }: Account) => {
+	const missing: string[] = [];
+	if (role === "admin") return missing;
+
+	if (!mobileVerifiedAt) missing.push("a verified mobile number");
+
+	const [sheet] = await tx
+		.select({ id: priceSheets.id })
+		.from(priceSheetAssignments)
+		.innerJoin(priceSheets, eq(priceSheets.id, priceSheetAssignments.sheetId))
+		.where(
+			and(
+				eq(priceSheetAssignments.partnerId, id),
+				isNull(priceSheetAssignments.endedAt),
+				isNull(priceSheets.archivedAt),
+			),
+		);
+
+	if (!sheet) missing.push("a price sheet");
+
+	return missing;
 };
