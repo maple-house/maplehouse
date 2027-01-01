@@ -8,6 +8,7 @@ import {
 	Handshake,
 	Landmark,
 	Layers,
+	LayoutDashboard,
 	Package,
 	ShieldCheck,
 	Store,
@@ -28,6 +29,7 @@ export const SIDEBAR: Record<SidebarArea, SidebarSection[]> = {
 		{
 			label: "Work",
 			items: [
+				{ label: "Dashboard", icon: LayoutDashboard, href: ADMIN.DASHBOARD },
 				{ label: "Stock Checks", icon: ClipboardCheck, href: ADMIN.STOCK_CHECKS },
 				{ label: "Orders", icon: Package, href: ADMIN.ORDERS },
 				{ label: "Payments", icon: CreditCard, href: ADMIN.PAYMENTS },

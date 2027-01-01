@@ -21,7 +21,7 @@ if (!APP_URL) throw new Error("APP_URL is not defined!");
 type Invite = { accountId: string; version: number };
 
 const ROLE_TABLE = { admin: admins, partner: partners } satisfies Record<AccountRole, unknown>;
-const keyOf = (token: string) => `link:${hashToken(token)}`;
+const keyOf = (tokenHash: string) => `link:${tokenHash}`;
 
 // No password here: the database starts every account as "invited"
 export const addInvitedAccount = async (
@@ -33,17 +33,22 @@ export const addInvitedAccount = async (
 	return account;
 };
 
+// Only the newest link of an account works: making one deletes the one before it.
 // APP_URL, not the request's Host header: a visitor can fake that one
 export const createInviteLink = async ({ id, sessionVersion }: Account) => {
 	const token = newToken();
 	const invite: Invite = { accountId: id, version: sessionVersion };
-	await redis.set(keyOf(token), JSON.stringify(invite), "EX", INVITE_SECONDS);
+	const hash = hashToken(token);
+	await redis.set(keyOf(hash), JSON.stringify(invite), "EX", INVITE_SECONDS);
+	// Swapped in one step, so two links made at the same moment cannot both survive
+	const older = await redis.set(`newest_link:${id}`, hash, "EX", INVITE_SECONDS, "GET");
+	if (older) await redis.del(keyOf(older));
 	return `${APP_URL}${ROUTES.SET_PASSWORD}?token=${token}`;
 };
 
 // The database raises session_version when a password, email or status changes so a link works once, and using it ends every other link of that account
 export const findInvited = async (token: string, from: Pick<Tx, "select"> = db) => {
-	const saved = await redis.get(keyOf(token));
+	const saved = await redis.get(keyOf(hashToken(token)));
 	if (!saved) return null;
 
 	const { accountId, version }: Invite = JSON.parse(saved);

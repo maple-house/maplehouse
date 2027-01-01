@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { Check } from "lucide-react";
 import { Button } from "@/components/buttons/CustomButtons";
+import { triesLeft as triesText } from "@/lib/helpers/text";
 import { cn } from "@/lib/utils";
 
 const LENGTH = 6;
@@ -46,7 +47,7 @@ const CodeInput = ({
 	return (
 		<div
 			className={cn(
-				"group relative h-13 w-full max-w-72.25",
+				"group relative h-13 w-full max-w-76",
 				status === "error" && "animate-shake",
 				disabled && "opacity-50",
 				className,
@@ -154,7 +155,8 @@ const CodeInput = ({
 	);
 };
 
-const OtpInput = ({ onResend, resendAfter = 30, ...props }: OtpInputProps) => {
+const OtpInput = ({ onResend, resendAfter = 30, triesLeft, ...props }: OtpInputProps) => {
+	const [sending, setSending] = useState(false);
 	const [secondsLeft, setSecondsLeft] = useState(resendAfter);
 	const [sends, setSends] = useState(0);
 
@@ -169,22 +171,57 @@ const OtpInput = ({ onResend, resendAfter = 30, ...props }: OtpInputProps) => {
 		return () => clearInterval(timer);
 	}, [sends, resendAfter]);
 
+	const resend = async () => {
+		setSending(true);
+		await onResend();
+		setSending(false);
+		setSecondsLeft(resendAfter);
+		setSends((n) => n + 1);
+	};
+
 	return (
-		<div>
+		<div className="w-full max-w-76">
 			<CodeInput aria-label="Email code" {...props} />
-			<Button
-				variant="link"
-				size="sm"
-				className="h-11 disabled:text-ink-3 disabled:opacity-100"
-				disabled={secondsLeft > 0}
-				onClick={() => {
-					setSecondsLeft(resendAfter);
-					setSends((n) => n + 1);
-					onResend();
-				}}
-			>
-				{secondsLeft > 0 ? `Resend code in ${secondsLeft} s` : "Resend code"}
-			</Button>
+
+			<div className="flex h-11 items-center justify-between gap-3">
+				<p
+					aria-live="polite"
+					className={cn(
+						"text-meta transition-colors duration-200 ease-out",
+						triesLeft === undefined || triesLeft > 1 ? "text-ink-2"
+						: triesLeft === 1 ? "text-warn"
+						: "text-bad",
+					)}
+				>
+					{triesLeft !== undefined && (
+						<span
+							key={triesLeft}
+							className="inline-block animate-in duration-200 ease-out fade-in slide-in-from-bottom-1"
+						>
+							{triesText(triesLeft)}
+						</span>
+					)}
+				</p>
+
+				<Button
+					variant="link"
+					size="sm"
+					className="h-11 disabled:text-ink-2 disabled:opacity-100"
+					loading={sending}
+					disabled={secondsLeft > 0}
+					onClick={resend}
+				>
+					{secondsLeft > 0 ?
+						<span>
+							Resend code in{" "}
+							<span className="font-bold text-ink tabular-nums">{secondsLeft} s</span>
+						</span>
+					:	<span className="animate-in duration-200 ease-out fade-in slide-in-from-bottom-1">
+							{sending ? "Sending" : "Resend code"}
+						</span>
+					}
+				</Button>
+			</div>
 		</div>
 	);
 };
@@ -194,8 +231,7 @@ const PinInput = ({ triesLeft, ...props }: PinInputProps) => {
 		<div className="grid gap-2">
 			<CodeInput mask aria-label="PIN" {...props} />
 			<p aria-live="polite" className="min-h-[1.1rem] text-meta text-bad">
-				{triesLeft !== undefined &&
-					`${triesLeft} ${triesLeft === 1 ? "try" : "tries"} left`}
+				{triesLeft !== undefined && triesText(triesLeft)}
 			</p>
 		</div>
 	);

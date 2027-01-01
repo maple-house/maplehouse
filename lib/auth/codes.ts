@@ -12,6 +12,8 @@ const keysOf = (accountId: string) => ({
 	sends: `otp_meta:${accountId}`,
 });
 
+const NO_TRIES = `You have used all ${CODE.TRIES} tries for this code. Send a new one.`;
+
 export const sendCode = async ({ id, email }: { id: string; email: string }) => {
 	const keys = keysOf(id);
 	const { retryAt } = await takeTry(keys.sends, CODE.SENDS, CODE.SENDS_SECONDS);
@@ -24,28 +26,33 @@ export const sendCode = async ({ id, email }: { id: string; email: string }) => 
 	sendLogicCode(email, code);
 };
 
+// For the page, so a refresh still shows the right number
+export const codeTriesLeft = async (accountId: string) =>
+	CODE.TRIES - Number(await redis.get(keysOf(accountId).tries));
+
 // "used_up": that was the last try on last code, so the account must be locked
 export const checkCode = async (accountId: string, code: string): Promise<"ok" | "used_up"> => {
 	const keys = keysOf(accountId);
 	const saved = await redis.get(keys.code);
-	const attempt = saved && (await takeTry(keys.tries, CODE.TRIES, CODE.SECONDS));
-	if (!attempt || attempt.retryAt)
-		throw new AppError("code_ended", "This code no longer works. Send a new one.");
+	if (!saved)
+		throw new AppError(
+			"code_ended",
+			`This code has expired. Codes last ${CODE.SECONDS / 60} minutes, so send a new one.`,
+		);
+
+	const attempt = await takeTry(keys.tries, CODE.TRIES, CODE.SECONDS);
+	if (attempt.retryAt) throw new AppError("code_ended", NO_TRIES);
 
 	if (await verifySecret(saved, code)) {
 		await redis.del(Object.values(keys));
 		return "ok";
 	}
 
-	const left = CODE.TRIES - attempt.count;
-	if (left > 0)
-		throw new AppError(
-			"wrong_code",
-			`Wrong code. ${left} ${left === 1 ? "try" : "tries"} left.`,
-		);
+	if (attempt.count < CODE.TRIES)
+		throw new AppError("wrong_code", "That code is not right. Check the newest email.");
 
 	const sent = Number(await redis.get(keys.sends));
-	if (sent < CODE.SENDS) throw new AppError("wrong_code", "Wrong code. Send a new one.");
+	if (sent < CODE.SENDS) throw new AppError("code_ended", NO_TRIES);
 
 	await redis.del(Object.values(keys));
 	return "used_up";

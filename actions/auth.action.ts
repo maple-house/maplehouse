@@ -13,7 +13,12 @@ import { checkCode, sendCode } from "@/lib/auth/codes";
 import { findInvited, missingToActivate } from "@/lib/auth/invites";
 import { hashSecret, verifySecret } from "@/lib/auth/secrets";
 import { endSession, startSession } from "@/lib/auth/session";
-import { clearPasswordTries, slowNextPassword, takePasswordTry } from "@/lib/auth/guards/tries";
+import {
+	clearPasswordTries,
+	passwordError,
+	slowNextPassword,
+	takePasswordTry,
+} from "@/lib/auth/guards/tries";
 import { currentVisitor } from "@/lib/auth/guards/visitor";
 import { AppError } from "@/lib/errors";
 import { action } from "@/lib/action";
@@ -43,9 +48,9 @@ const checkLogin = async ({ data: { email, password }, tx }: ActionContext<typeo
 		.where(eq(sql`lower(${accounts.email})`, email));
 
 	if (!(await verifySecret(account?.passwordHash, password))) {
-		await slowNextPassword(email, visitor.ip, count);
+		const next = await slowNextPassword(email, visitor.ip, count);
 		if (account && count === PASSWORD.TRIES) sendLoginWarning(account.email, visitor);
-		throw new AppError("wrong_login", "Email or password is incorrect");
+		throw passwordError("wrong_login", `Email or password is incorrect. ${next}`);
 	}
 	await clearPasswordTries(email, visitor.ip);
 
@@ -161,7 +166,7 @@ const savePassword = async ({
 	if (!saved)
 		throw new AppError(
 			"link_ended",
-			"This link no longer works. Ask Maple House for a new one.",
+			"This link has expired or been replaced by a newer one. Use the newest email, or ask Maple House for a new link.",
 		);
 
 	const admins = await tx

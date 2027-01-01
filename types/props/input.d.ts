@@ -67,8 +67,9 @@ declare global {
 	};
 
 	type OtpInputProps = Omit<CodeInputProps, "mask"> & {
-		onResend: () => void;
+		onResend: () => void | Promise<void>;
 		resendAfter?: number;
+		triesLeft?: number;
 	};
 
 	type PinInputProps = Omit<CodeInputProps, "mask"> & {

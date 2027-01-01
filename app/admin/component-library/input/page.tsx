@@ -306,20 +306,20 @@ const Sheet = ({ theme }: { theme: "light" | "dark" }) => {
 					</Field>
 				</Panel>
 
-				<Panel title="New password · 3 rules = 3 bars">
+				<Panel title="New password · 4 rules = 4 bars">
 					<Field id={id("pw-new")} label="New password">
 						<PasswordStrengthInput id={id("pw-new")} placeholder="Enter password" />
 					</Field>
 				</Panel>
 
-				<Panel title="New password · 4 rules = 4 bars">
+				<Panel title="New password · 5 rules = 5 bars">
 					<Field id={id("pw-new4")} label="New password">
 						<PasswordStrengthInput
 							id={id("pw-new4")}
 							placeholder="Enter password"
 							rules={[
 								...defaultPasswordRules,
-								{ label: "At least 1 symbol (!@#…)", pattern: "[^A-Za-z0-9]" },
+								{ label: "At least 1 lowercase letter", pattern: "[a-z]" },
 							]}
 						/>
 					</Field>

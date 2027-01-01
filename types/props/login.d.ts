@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 
 declare global {
-	type CodeFormProps = { email: string };
+	type CodeFormProps = { email: string; triesLeft: number };
 
 	type SetPasswordFormProps = { email: string; token: string };
 

@@ -22,7 +22,7 @@ const Step = async ({ searchParams }: Props) => {
 			<SetPasswordForm email={account.email} token={token as string} />
 		:	<LoginCard
 				title="This link no longer works"
-				description={`Links work once, for ${INVITE_SECONDS / 60} minutes. Write to ${SUPPORT_EMAIL} for a new one.`}
+				description={`A link works once, for ${INVITE_SECONDS / 60} minutes, and a newer link replaces it. Use the newest email, or write to ${SUPPORT_EMAIL}.`}
 			/>;
 };
 
