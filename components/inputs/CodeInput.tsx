@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useEffectEvent, useState } from "react";
-import { Check } from "lucide-react";
 import { Button } from "@/components/buttons/CustomButtons";
 import { triesLeft as triesText } from "@/lib/helpers/text";
 import { cn } from "@/lib/utils";
 
 const LENGTH = 6;
 const CASCADE = 20;
+// How long the success animation takes, plus a moment to see the tick
+export const SUCCESS_MS = 1200;
 const toCode = (text: string) => text.replace(/\D/g, "").slice(0, LENGTH);
 
 const CodeInput = ({
@@ -25,7 +26,9 @@ const CodeInput = ({
 	const [landFrom, setLandFrom] = useState(0);
 
 	const rejecting = status === "error" && value !== "";
-	const locked = disabled || readOnly || rejecting || status === "success";
+	const accepted = status === "success";
+	const locked = disabled || readOnly || rejecting || accepted;
+	const checking = readOnly && status === "idle" && value.length === LENGTH;
 	const active = Math.min(value.length, LENGTH - 1);
 
 	const clear = useEffectEvent(() => onChange(""));
@@ -53,13 +56,7 @@ const CodeInput = ({
 				className,
 			)}
 		>
-			<div
-				aria-hidden="true"
-				className={cn(
-					"flex h-full transition-[gap,opacity] duration-300 ease-out",
-					status === "success" ? "gap-0 opacity-0" : "gap-1.25",
-				)}
-			>
+			<div aria-hidden="true" className="flex h-full gap-1.25">
 				{Array.from({ length: LENGTH }, (_, i) => {
 					const filled = i < value.length;
 					const shown = filled && !rejecting;
@@ -72,12 +69,20 @@ const CodeInput = ({
 						<span
 							key={i}
 							className={cn(
-								"relative grid flex-1 place-items-center rounded-[12px] transition-colors duration-150",
-								status === "error" ? "bg-bad-soft text-bad" : "bg-sunk text-ink",
+								"relative grid flex-1 place-items-center rounded-[12px] transition-[color,background-color,scale,opacity] duration-200 ease-out",
+								status === "error" ? "bg-bad-soft text-bad"
+								: accepted ? "bg-ok-soft text-ok"
+								: "bg-sunk text-ink",
+								checking && "scale-94 opacity-60",
 								i === active &&
 									!rejecting &&
+									!checking &&
+									!accepted &&
 									"group-focus-within:bg-ink/10 group-focus-within:ring-[1.5px] group-focus-within:ring-ink group-focus-within:ring-inset",
 							)}
+							style={{
+								transitionDelay: checking || accepted ? `${i * 30}ms` : undefined,
+							}}
 						>
 							{!filled && (
 								<span
@@ -108,19 +113,41 @@ const CodeInput = ({
 				})}
 			</div>
 
+			{/* Once the boxes are green, a strip opens over them from the middle, then the tick bounces in */}
 			<span
 				aria-hidden="true"
 				className={cn(
-					"absolute inset-0 grid place-items-center rounded-[12px] bg-ok-soft text-ok transition-opacity duration-300",
-					status !== "success" && "opacity-0",
+					"absolute inset-0 grid place-items-center rounded-[12px] bg-ok-soft text-ok",
+					accepted ?
+						"transition-[clip-path] delay-280 duration-340 ease-[cubic-bezier(0.65,0,0.35,1)] [clip-path:inset(0_0_round_12px)]"
+					:	"[clip-path:inset(0_50%_round_12px)]",
 				)}
 			>
-				<Check
+				<svg
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
 					className={cn(
-						"size-6.5 transition-[translate,scale] duration-300 ease-[cubic-bezier(0.34,1.4,0.64,1)]",
-						status !== "success" && "translate-y-1.5 scale-85",
+						"size-7",
+						accepted ?
+							"transition-[scale] delay-580 duration-450 ease-[cubic-bezier(0.34,2.2,0.64,1)]"
+						:	"scale-40",
 					)}
-				/>
+				>
+					<path
+						d="m5 12.5 4.5 4.5L19 7.5"
+						pathLength={1}
+						strokeWidth={2.5}
+						strokeLinecap="round"
+						strokeLinejoin="round"
+						strokeDasharray={1}
+						className={
+							accepted ?
+								"transition-[stroke-dashoffset] delay-580 duration-280 ease-out"
+							:	"[stroke-dashoffset:1]"
+						}
+					/>
+				</svg>
 			</span>
 
 			{/* The real input: invisible, on top. The long delay hides the browser's autofill colour. */}
@@ -149,7 +176,7 @@ const CodeInput = ({
 			/>
 			<span className="sr-only" aria-live="polite">
 				{status === "error" && "Not accepted. Enter it again."}
-				{status === "success" && "Accepted"}
+				{accepted && "Accepted"}
 			</span>
 		</div>
 	);
@@ -208,7 +235,7 @@ const OtpInput = ({ onResend, resendAfter = 30, triesLeft, ...props }: OtpInputP
 					size="sm"
 					className="h-11 disabled:text-ink-2 disabled:opacity-100"
 					loading={sending}
-					disabled={secondsLeft > 0}
+					disabled={secondsLeft > 0 || props.readOnly}
 					onClick={resend}
 				>
 					{secondsLeft > 0 ?

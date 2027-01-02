@@ -217,20 +217,26 @@ export const OtpExample = ({ id }: { id: string }) => {
 	const [status, setStatus] = useState<"idle" | "error" | "success">("idle");
 
 	return (
-		<OtpInput
-			id={id}
-			value={code}
-			status={status}
-			onChange={(next) => {
-				setCode(next);
-				if (next) setStatus("idle");
+		<form
+			onSubmit={(e) => {
+				e.preventDefault();
+				setStatus(code === "123456" ? "success" : "error");
 			}}
-			readOnly={code.length === 6}
-			onComplete={(done) =>
-				setTimeout(() => setStatus(done === "123456" ? "success" : "error"), 500)
-			}
-			onResend={() => {}}
-		/>
+		>
+			<OtpInput
+				id={id}
+				value={code}
+				status={status}
+				onChange={(next) => {
+					setCode(next);
+					if (next) setStatus("idle");
+				}}
+				onResend={() => {}}
+			/>
+			<Button type="submit" disabled={code.length < 6 || status !== "idle"}>
+				Log in
+			</Button>
+		</form>
 	);
 };
 

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Lock } from "lucide-react";
 import { Button } from "@/components/buttons/CustomButtons";
-import { PinInput } from "@/components/inputs/CodeInput";
+import { PinInput, SUCCESS_MS } from "@/components/inputs/CodeInput";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useReturnFocus } from "@/hooks/useReturnFocus";
 
@@ -50,11 +50,10 @@ const PinGate = ({
 			return;
 		}
 		set({ status: "success", triesLeft: undefined });
-		// Long enough to see the tick
 		setTimeout(() => {
 			close();
 			onUnlock();
-		}, 600);
+		}, SUCCESS_MS);
 	};
 
 	return (

@@ -66,7 +66,7 @@ declare global {
 		mask?: boolean;
 	};
 
-	type OtpInputProps = Omit<CodeInputProps, "mask"> & {
+	type OtpInputProps = Omit<CodeInputProps, "mask" | "onComplete"> & {
 		onResend: () => void | Promise<void>;
 		resendAfter?: number;
 		triesLeft?: number;
